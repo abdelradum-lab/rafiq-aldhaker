@@ -5,8 +5,8 @@
 ## الروابط المباشرة
 - **تشغيل التطبيق على الويب (يشتغل على iPhone و Android):**
   https://abdelradum-lab.github.io/rafiq-aldhaker/
-- **تحميل ملف الأندرويد (APK مباشر):**
-  https://github.com/abdelradum-lab/rafiq-aldhaker/releases/download/v1.0.0/rafiq-aldhaker-release.apk
+- **تحميل ملف الأندرويد (رابط APK مباشر — يشتغل في Uptodown وأندرويد):**
+  https://abdelradum-lab.github.io/rafiq-aldhaker/rafiq-aldhaker-release.apk
 - **سياسة الخصوصية:**
   https://abdelradum-lab.github.io/rafiq-aldhaker/privacy-policy.html
 
