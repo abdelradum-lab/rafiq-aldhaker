@@ -3,43 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>سياسة الخصوصية - رفيق الذاكر (Privacy Policy)</title>
-  <style>
-    body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:0 auto;padding:24px;line-height:1.85;background:#eef3ee;color:#132a24}
-    .card{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 2px 8px rgba(18,60,52,.07)}
-    h1,h2{color:#123c34;margin-top:0}
-    .en{direction:ltr;text-align:left}
-  </style>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';">
+  <title>سياسة الخصوصية والحماية — رفيق الذاكر</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="card">
-    <h1>سياسة الخصوصية — تطبيق رفيق الذاكر</h1>
-    <p><strong>آخر تحديث:</strong> ديسمبر 2026</p>
-    <p>تطبيق <strong>رفيق الذاكر</strong> (<code>com.rafiqaldhaker.app</code>) تطبيق إسلامي مجاني بدون إعلانات ولا يتطلب إنشاء حساب. نحترم خصوصيتك بالكامل ولا نقوم بجمع أو بيع أو مشاركة بياناتك الشخصية مع أي جهة إعلانية أو تحليلية.</p>
-    <h2>الأذونات واستخدام البيانات</h2>
-    <ul>
-      <li><strong>الموقع الجغرافي (GPS / التقريبي):</strong> يُستخدم فقط لحساب مواقيت الصلاة (عبر <code>api.aladhan.com</code>) واتجاه القبلة محلياً على جهازك. لا يتم تخزين موقعك على أي خادم خاص بنا.</li>
-      <li><strong>الإشعارات والمنبهات الدقيقة (<code>POST_NOTIFICATIONS</code>، <code>SCHEDULE_EXACT_ALARM</code>):</strong> تُستخدم فقط لتشغيل تنبيهات الأذان ومواعيد الصلاة في وقتها عند تفعيلك لها.</li>
-      <li><strong>الإنترنت:</strong> يُستخدم لتحديث مواقيت الصلاة وتشغيل التلاوات الصوتية عبر <code>mp3quran.net</code>، بينما نص القرآن الكريم والأذكار مدمجان داخل التطبيق للعمل بدون إنترنت.</li>
-      <li><strong>التخزين المحلي:</strong> يتم حفظ عداد السبحة وتقدم الأذكار وآخر مدينة ومواقيت محفوظة محلياً على جهازك فقط. ويمكنك مسحها في أي وقت عبر مسح بيانات التطبيق أو حذفه.</li>
-    </ul>
-    <h2>التواصل</h2>
-    <p>لأي استفسار حول الخصوصية يمكنك التواصل مع مطور التطبيق عبر البريد الإلكتروني الموضح في صفحة التطبيق على متجر Google Play.</p>
-  </div>
+  <main>
+    <div class="card">
+      <h1 class="card-title">سياسة الخصوصية والحماية — تطبيق رفيق الذاكر</h1>
+      <p class="muted"><strong>آخر تحديث:</strong> ديسمبر 2026 — الإصدار 2.0</p>
+      <p>تطبيق <strong>رفيق الذاكر</strong> (<code>com.rafiqaldhaker.app</code>) تطبيق إسلامي مجاني بالكامل بدون إعلانات ولا يتطلب إنشاء حساب أو تسجيل دخول. نحترم خصوصيتك ونعتمد معايير أمان صارمة لحماية المستخدم.</p>
 
-  <div class="card en">
-    <h1>Privacy Policy — Rafiq Aldhaker</h1>
-    <p><strong>Last updated:</strong> December 2026</p>
-    <p><strong>Rafiq Aldhaker</strong> (<code>com.rafiqaldhaker.app</code>) is a free Islamic utility app with no ads and no user accounts. We do not collect, sell, or share personal data with third-party advertisers or analytics services.</p>
-    <h2>Permissions &amp; Data Use</h2>
-    <ul>
-      <li><strong>Location (Approximate/Precise):</strong> Used solely to calculate prayer times (via <code>api.aladhan.com</code>) and determine the Qibla direction on your device. Coordinates are never stored on developer-owned servers. You may alternatively choose a city manually.</li>
-      <li><strong>Notifications &amp; Exact Alarms (<code>POST_NOTIFICATIONS</code>, <code>SCHEDULE_EXACT_ALARM</code>):</strong> Used only to deliver Adhan prayer reminders at the exact time when enabled by the user.</li>
-      <li><strong>Internet:</strong> Used to fetch prayer times and stream Quran recitations from <code>mp3quran.net</code>. Quran text and adhkar are bundled offline inside the app.</li>
-      <li><strong>Local Storage:</strong> Prayer cache, selected city, tasbih counter, and daily adhkar progress remain locally on your device only. Uninstalling the app or clearing app storage deletes all local data.</li>
-    </ul>
-    <h2>Contact</h2>
-    <p>For privacy questions, please contact the developer via the email address listed on the Google Play store page.</p>
-  </div>
+      <h2>الحماية والأمان التقني</h2>
+      <ul>
+        <li><strong>سياسة أمان المحتوى (CSP):</strong> مفعّلة لمنع تشغيل أي سكربتات خارجية غير موثوقة أو هجمات XSS.</li>
+        <li><strong>اتصال مشفّر (HTTPS):</strong> جميع الاتصالات الخارجية (القرآن الاحتياطي، مواقيت الصلاة، التلاوات الصوتية، والعداد المجهول) تتم عبر بروتوكول HTTPS فقط مع التحقق من النطاق المسموح.</li>
+        <li><strong>فصل البيانات:</strong> يتم التعامل مع كل النصوص والمدخلات عبر DOM الآمن (<code>textContent</code>) دون استخدام <code>innerHTML</code> غير الموثوق.</li>
+        <li><strong>خصوصية المرجع (No Referrer):</strong> لا نرسل أي عنوان صفحة أو معرّفات للمواقع الخارجية.</li>
+      </ul>
+
+      <h2>الأذونات واستخدام البيانات</h2>
+      <ul>
+        <li><strong>الموقع الجغرافي (GPS / التقريبي):</strong> يُستخدم فقط لحساب مواقيت الصلاة (عبر <code>api.aladhan.com</code>) واتجاه القبلة محلياً على جهازك. لا يتم تخزين موقعك على أي خادم خاص بنا، ويمكنك اختيار المدينة يدوياً.</li>
+        <li><strong>الإشعارات والمنبهات الدقيقة (<code>POST_NOTIFICATIONS</code>، <code>SCHEDULE_EXACT_ALARM</code>):</strong> تُستخدم فقط لتشغيل تنبيهات الأذان ومواعيد الصلاة في وقتها عند تفعيلك لها.</li>
+        <li><strong>العداد المجتمعي المجهول (اختياري):</strong> لعرض إحصائيات عدد المستخدمين والزيارات بشكل مجمّع، يرسل التطبيق طلباً رقمياً مجهولاً لزيادة العداد عبر <code>abacus.jasoncameron.dev</code> بدون أي بيانات شخصية أو موقع أو ملفات تعريف ارتباط أو معرّف جهاز. يمكنك تعطيله تماماً في أي وقت من صفحة <strong>الإحصائيات والحماية</strong> داخل التطبيق.</li>
+        <li><strong>الإنترنت:</strong> يُستخدم لتحديث مواقيت الصلاة وتشغيل التلاوات الصوتية عبر <code>mp3quran.net</code>، بينما نص القرآن الكريم والأذكار مدمجان داخل التطبيق للعمل بدون إنترنت.</li>
+        <li><strong>التخزين المحلي:</strong> يتم حفظ عداد السبحة وأذكارك المخصصة وتقدم الأذكار اليومي وإحصائياتك وآخر مدينة محلياً على جهازك فقط. ويمكنك تصديرها أو مسحها في أي وقت من داخل التطبيق.</li>
+      </ul>
+
+      <h2>التواصل</h2>
+      <p>لأي استفسار حول الخصوصية أو الأمان، يمكنك التواصل عبر صفحة المشروع الرسمية على GitHub أو صفحة التطبيق في منصة التحميل.</p>
+      <a class="btn primary sm mt-8" href="index.html">العودة إلى التطبيق</a>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Privacy &amp; Security Policy — Rafiq Aldhaker</h2>
+      <p class="muted"><strong>Last updated:</strong> December 2026 — Version 2.0</p>
+      <p><strong>Rafiq Aldhaker</strong> (<code>com.rafiqaldhaker.app</code>) is a free Islamic utility app with zero ads and zero user accounts. We apply strong client-side security protections including strict Content Security Policy (CSP), HTTPS-only API communication with domain allowlisting, <code>no-referrer</code> headers, and safe DOM rendering without untrusted HTML injection.</p>
+      <ul>
+        <li><strong>Location:</strong> Used solely to calculate prayer times (<code>api.aladhan.com</code>) and Qibla bearing on your device. Coordinates are never stored on developer-owned servers.</li>
+        <li><strong>Notifications &amp; Exact Alarms:</strong> Used exclusively for scheduled Adhan alerts when enabled.</li>
+        <li><strong>Optional Anonymous Aggregate Counter:</strong> To display total community user/visit counts, the app makes a simple anonymous counter request to <code>abacus.jasoncameron.dev</code> containing no personal information, cookies, device IDs, or location. Users can disable this completely in the in-app Statistics &amp; Privacy screen.</li>
+        <li><strong>Local Storage:</strong> Daily adhkar progress, custom tasbih items, personal counters, theme preference, and cached prayer times remain solely on your device and can be exported or cleared at any time.</li>
+      </ul>
+    </div>
+  </main>
 </body>
 </html>

@@ -3,350 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>رفيق الذاكر</title>
+  <meta name="description" content="رفيق الذاكر — تطبيق إسلامي مجاني بدون إعلانات يجمع القرآن الكريم أوفلاين، الأذكار مع العداد، السبحة الإلكترونية باسم الذكر، مواقيت الصلاة، القبلة، وإحصائيات مجهولة الهوية.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://*.mp3quran.net https://cdn.mp3quran.net; connect-src 'self' https://api.alquran.cloud https://api.aladhan.com https://mp3quran.net https://*.mp3quran.net https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>رفيق الذاكر — تطبيق إسلامي متكامل</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="رفيق الذاكر">
-  <meta name="theme-color" content="#123c34">
-  <style>
-    @font-face {
-      font-family: "Amiri Quran";
-      src: url("amiri-quran.ttf") format("truetype");
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-    :root {
-      --primary: #123c34;
-      --primary-light: #1e574c;
-      --gold: #f4e3b2;
-      --bg: #eef3ee;
-      --card: #ffffff;
-      --text: #132a24;
-      --muted: #526e65;
-      --border: #c5d6cc;
-      --accent: #1c7c54;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: calc(135px + env(safe-area-inset-bottom, 0px));
-    }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: var(--gold);
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
-      font-size: 21px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 2px 8px rgba(18,60,52,.18);
-    }
-    header small {
-      font-size: 12px;
-      font-weight: 500;
-      opacity: .9;
-      background: rgba(244,227,178,.14);
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-    nav {
-      display: flex;
-      overflow-x: auto;
-      gap: 6px;
-      padding: 9px 10px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      border-bottom: 1px solid rgba(18,60,52,.08);
-      scrollbar-width: none;
-    }
-    nav::-webkit-scrollbar { display: none; }
-    button, select, input {
-      font: inherit;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 14px;
-      background: #fff;
-      color: inherit;
-    }
-    nav button {
-      white-space: nowrap;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 8px 13px;
-      flex-shrink: 0;
-      transition: background .15s, color .15s, border-color .15s;
-    }
-    nav button.active {
-      background: var(--primary);
-      color: var(--gold);
-      border-color: var(--primary);
-    }
-    button.primary {
-      background: var(--primary);
-      color: var(--gold);
-      border-color: var(--primary);
-      font-weight: 600;
-    }
-    button.secondary {
-      background: #f4f8f5;
-      color: var(--primary);
-      border-color: var(--border);
-      font-weight: 600;
-    }
-    button:active { transform: scale(.98); }
-    main {
-      padding: 12px;
-      max-width: 720px;
-      margin: auto;
-    }
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 11px;
-      line-height: 2;
-      font-size: 19px;
-      box-shadow: 0 2px 6px rgba(18,60,52,.05);
-      border: 1px solid rgba(18,60,52,.06);
-    }
-    .card.compact {
-      line-height: 1.6;
-      font-size: 15px;
-      padding: 13px 15px;
-    }
-    .card.done {
-      opacity: .52;
-      background: #f5f9f6;
-    }
-    .card.next-prayer {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: var(--gold);
-      border: none;
-    }
-    .card.next-prayer .muted { color: rgba(244,227,178,.85); }
-    .q {
-      font-family: "Amiri Quran", "Traditional Arabic", serif;
-      font-size: 25px;
-      line-height: 2.25;
-      text-align: justify;
-    }
-    .surah-title {
-      text-align: center;
-      font-family: "Amiri Quran", "Traditional Arabic", serif;
-      font-size: 28px;
-      color: var(--primary);
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-    .bismillah {
-      text-align: center;
-      font-family: "Amiri Quran", "Traditional Arabic", serif;
-      font-size: 23px;
-      color: var(--primary);
-      margin-bottom: 10px;
-    }
-    .dhikr-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .dhikr-actions button {
-      font-size: 15px;
-      padding: 8px 16px;
-      font-weight: 700;
-    }
-    .dhikr-actions .count-btn {
-      flex: 1;
-      background: var(--primary);
-      color: var(--gold);
-      border-color: var(--primary);
-    }
-    .card.done .dhikr-actions .count-btn {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    .row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .prayer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 19px;
-      font-weight: 600;
-    }
-    .prayer-row .time {
-      font-variant-numeric: tabular-nums;
-      direction: ltr;
-      background: #eef3ee;
-      padding: 4px 12px;
-      border-radius: 10px;
-      color: var(--primary);
-    }
-    .prayer-row.is-next .time {
-      background: var(--gold);
-      color: var(--primary);
-    }
-    .muted {
-      color: var(--muted);
-      font-size: 13.5px;
-    }
-    .surah-btn {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      margin-top: 7px;
-      text-align: right;
-      padding: 12px 15px;
-      font-size: 17px;
-      font-weight: 600;
-    }
-    .surah-btn small {
-      font-size: 12.5px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .search-input {
-      width: 100%;
-      margin: 8px 0 6px;
-      font-size: 16px;
-      padding: 10px 14px;
-    }
-    .compass {
-      width: 256px;
-      height: 256px;
-      border: 7px solid var(--primary);
-      border-radius: 50%;
-      margin: 18px auto;
-      position: relative;
-      background: radial-gradient(circle, #fff 60%, #edf4ef 100%);
-      box-shadow: 0 6px 20px rgba(18,60,52,.15);
-      transition: border-color .2s, box-shadow .2s;
-    }
-    .compass.aligned {
-      border-color: var(--accent);
-      box-shadow: 0 0 24px rgba(28,124,84,.45);
-    }
-    .compass-label {
-      position: absolute;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .compass-label.n { top: 8px; left: 50%; transform: translateX(-50%); color: #b5342a; }
-    .compass-label.s { bottom: 8px; left: 50%; transform: translateX(-50%); }
-    .compass-label.e { right: 10px; top: 50%; transform: translateY(-50%); }
-    .compass-label.w { left: 10px; top: 50%; transform: translateY(-50%); }
-    #needle {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding-top: 22px;
-      font-size: 38px;
-      transition: transform .15s linear;
-    }
-    #needle::after {
-      content: "";
-      width: 4px;
-      height: 68px;
-      background: linear-gradient(to bottom, var(--primary), transparent);
-      border-radius: 2px;
-      margin-top: 2px;
-    }
-    .compass-center {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--primary);
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-    }
-    .sebha-wrap {
-      text-align: center;
-      padding: 16px 0;
-    }
-    .sebha-btn {
-      width: 224px;
-      height: 224px;
-      border-radius: 50%;
-      font-size: 62px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 18px auto;
-      background: radial-gradient(circle at 35% 30%, var(--primary-light), var(--primary));
-      color: var(--gold);
-      border: 6px solid rgba(244,227,178,.45);
-      box-shadow: 0 10px 26px rgba(18,60,52,.28);
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #e2eee7;
-      color: var(--primary);
-    }
-    .badge.ok { background: #d4f0df; color: #115c36; }
-    .badge.warn { background: #fcebd2; color: #8c520a; }
-    footer {
-      position: fixed;
-      bottom: 0;
-      inset-inline: 0;
-      background: var(--primary);
-      color: #fff;
-      padding: 9px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -2px 12px rgba(0,0,0,.18);
-      z-index: 20;
-    }
-    #now {
-      font-size: 13.5px;
-      color: var(--gold);
-      margin-bottom: 5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    audio {
-      width: 100%;
-      height: 36px;
-    }
-  </style>
+  <meta name="theme-color" content="#0f3d34">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <span>رفيق الذاكر</span>
-    <small id="offlineBadge">مصحف أوفلاين</small>
+  <header class="app-header">
+    <div class="header-inner">
+      <button id="brandHomeBtn" class="brand" type="button" aria-label="العودة إلى الرئيسية">
+        <img src="icon.svg" alt="شعار رفيق الذاكر" class="brand-mark">
+        <span class="brand-text">
+          <h1 class="brand-title">رفيق الذاكر</h1>
+          <span class="brand-sub">قرآن • أذكار • سبحة • صلاة</span>
+        </span>
+      </button>
+      <div class="header-actions">
+        <span id="offlineBadge" class="status-pill">مصحف أوفلاين</span>
+        <button id="statsQuickBtn" class="icon-btn" type="button" aria-label="الإحصائيات والحماية" title="الإحصائيات والحماية"></button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="تبديل المظهر" title="تبديل المظهر"></button>
+      </div>
+    </div>
   </header>
-  <nav></nav>
-  <main></main>
-  <footer>
-    <div id="now">القارئ: محمد صديق المنشاوي</div>
-    <audio id="player" controls preload="none"></audio>
-  </footer>
+
+  <main id="appMain" aria-live="polite"></main>
+
+  <div id="audioDock" class="audio-dock hidden" aria-label="مشغل التلاوة الصوتية">
+    <div class="audio-card">
+      <div class="audio-top">
+        <div id="now">القارئ: محمد صديق المنشاوي</div>
+        <button id="audioCloseBtn" class="audio-close" type="button" aria-label="إغلاق المشغل">×</button>
+      </div>
+      <audio id="player" controls preload="none"></audio>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav" aria-label="التنقل الرئيسي">
+    <div id="bottomNavInner" class="bottom-nav-inner"></div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
