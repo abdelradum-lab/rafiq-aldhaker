@@ -100,10 +100,13 @@ jobs:
               s, count = re.subn(r'(android\s*\{)', r'\1' + signing, s, count=1)
               if count != 1:
                   raise SystemExit("Could not add Android signing configuration")
-          release = re.search(r'release\s*\{', s)
+          build_types = re.search(r'buildTypes\s*\{', s)
+          if not build_types:
+              raise SystemExit("Could not find buildTypes block")
+          release = re.search(r'release\s*\{', s[build_types.end():])
           if not release:
               raise SystemExit("Could not find release buildType")
-          start = release.end()
+          start = build_types.end() + release.end()
           s = s[:start] + "\n                signingConfig signingConfigs.release" + s[start:]
           p.write_text(s, encoding="utf-8")
           PY
