@@ -19,7 +19,7 @@
 
   const Cap = window.Capacitor || null;
   const isNative = !!(Cap && typeof Cap.isNativePlatform === 'function' && Cap.isNativePlatform());
-  const Plugins = (Cap && Cap.Plugins) || {};
+  const Plugins = window.RafiqPlugins || (Cap && Cap.Plugins) || {};
   const GeolocationPlugin = Plugins.Geolocation || null;
   const LocalNotificationsPlugin = Plugins.LocalNotifications || null;
   const HapticsPlugin = Plugins.Haptics || null;
