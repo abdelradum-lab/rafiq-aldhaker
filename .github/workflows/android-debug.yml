@@ -1,34 +1,57 @@
-name: Android Debug APK
+name: Android Signed APK
 
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build-debug:
+  build-signed:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/upload-key.jks
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      EXPECTED_CERT_SHA256: "F2:A4:E2:44:9C:6B:B4:E1:2B:88:EC:80:03:A3:71:20:43:95:94:6A:A7:C9:BE:01:F8:51:E1:6E:73:F8:0F:BB"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
       - name: Install Capacitor dependencies
         run: npm install
+
+      - name: Restore signing keystore from GitHub Secret
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "::error::Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "::error::Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "::error::Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "::error::Missing ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          test -s "$ANDROID_KEYSTORE_PATH"
+          chmod 600 "$ANDROID_KEYSTORE_PATH"
+
       - name: Prepare web assets
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p www
           cp *.html *.js *.css *.json *.svg *.png *.ttf www/ 2>/dev/null || true
           npm run build:native-bridge
@@ -36,22 +59,103 @@ jobs:
           from pathlib import Path
           p = Path("www/index.html")
           s = p.read_text(encoding="utf-8")
-          s = s.replace('<script src="app.js"></script>', '<script src="native-plugins.bundle.js"></script>\n  <script src="app.js"></script>\n  <script src="extras.js"></script>')
-          p.write_text(s, encoding="utf-8")
+          old = '<script src="app.js"></script>'
+          new = '<script src="native-plugins.bundle.js"></script>\\n  <script src="app.js"></script>\\n  <script src="extras.js"></script>'
+          if old not in s:
+              raise SystemExit("Could not find app.js script tag in www/index.html")
+          p.write_text(s.replace(old, new, 1), encoding="utf-8")
           PY
+
       - name: Generate Android project
         run: npx cap add android
+
       - name: Sync Capacitor plugins
         run: npx cap sync android
-      - name: Build debug APK
+
+      - name: Configure signing and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle")
+          s = p.read_text(encoding="utf-8")
+          if 'applicationId "com.rafiqaldhaker.app"' not in s and "applicationId 'com.rafiqaldhaker.app'" not in s:
+              raise SystemExit("Unexpected applicationId; refusing to build with a different package")
+          s, count = re.subn(r'(versionCode\\s+)\\d+', r'\\g<1>2', s, count=1)
+          if count != 1:
+              raise SystemExit("Could not set versionCode to 2")
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          if "signingConfigs {" not in s:
+              s, count = re.subn(r'(android\\s*\\{)', r'\\1' + signing, s, count=1)
+              if count != 1:
+                  raise SystemExit("Could not add Android signing configuration")
+          release = re.search(r'release\\s*\\{', s)
+          if not release:
+              raise SystemExit("Could not find release buildType")
+          start = release.end()
+          s = s[:start] + "\\n                signingConfig signingConfigs.release" + s[start:]
+          p.write_text(s, encoding="utf-8")
+          PY
+          grep -E 'applicationId|versionCode' android/app/build.gradle
+
+      - name: Build signed release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Upload debug APK
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK identity and signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          AAPT="$BUILD_TOOLS/aapt"
+          test -x "$APKSIGNER"
+          test -x "$AAPT"
+          "$APKSIGNER" verify --verbose "$APK"
+          CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
+          ACTUAL="$(printf '%s\\n' "$CERT_OUTPUT" | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1 | tr '[:lower:]' '[:upper:]' | sed 's/[^0-9A-F]//g')"
+          EXPECTED="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr '[:lower:]' '[:upper:]' | sed 's/[^0-9A-F]//g')"
+          if [ -z "$ACTUAL" ]; then
+            echo "::error::Could not read APK signer SHA-256 fingerprint"
+            exit 1
+          fi
+          printf 'APK signer SHA-256: '
+          printf '%s' "$ACTUAL" | sed 's/../&:/g; s/:$//'
+          echo
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::APK signing certificate does not match the expected SHA-256 fingerprint"
+            exit 1
+          fi
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\\n' "$BADGING" | grep -F "package: name='com.rafiqaldhaker.app' versionCode='2'" >/dev/null || {
+            echo "::error::APK package ID or versionCode is incorrect"
+            exit 1
+          }
+          echo "Signing certificate, package ID, and versionCode verified successfully."
+
+      - name: Upload verified signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: rafiq-aldhaker-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: rafiq-aldhaker-signed-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$ANDROID_KEYSTORE_PATH"
