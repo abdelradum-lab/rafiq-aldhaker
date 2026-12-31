@@ -60,7 +60,7 @@ jobs:
           p = Path("www/index.html")
           s = p.read_text(encoding="utf-8")
           old = '<script src="app.js"></script>'
-          new = '<script src="native-plugins.bundle.js"></script>\\n  <script src="app.js"></script>\\n  <script src="extras.js"></script>'
+          new = '<script src="native-plugins.bundle.js"></script>\n  <script src="app.js"></script>\n  <script src="extras.js"></script>'
           if old not in s:
               raise SystemExit("Could not find app.js script tag in www/index.html")
           p.write_text(s.replace(old, new, 1), encoding="utf-8")
@@ -83,7 +83,7 @@ jobs:
           s = p.read_text(encoding="utf-8")
           if 'applicationId "com.rafiqaldhaker.app"' not in s and "applicationId 'com.rafiqaldhaker.app'" not in s:
               raise SystemExit("Unexpected applicationId; refusing to build with a different package")
-          s, count = re.subn(r'(versionCode\\s+)\\d+', r'\\g<1>2', s, count=1)
+          s, count = re.subn(r'(versionCode\s+)\d+', r'\g<1>2', s, count=1)
           if count != 1:
               raise SystemExit("Could not set versionCode to 2")
           signing = """
@@ -97,14 +97,14 @@ jobs:
               }
           """
           if "signingConfigs {" not in s:
-              s, count = re.subn(r'(android\\s*\\{)', r'\\1' + signing, s, count=1)
+              s, count = re.subn(r'(android\s*\{)', r'\1' + signing, s, count=1)
               if count != 1:
                   raise SystemExit("Could not add Android signing configuration")
-          release = re.search(r'release\\s*\\{', s)
+          release = re.search(r'release\s*\{', s)
           if not release:
               raise SystemExit("Could not find release buildType")
           start = release.end()
-          s = s[:start] + "\\n                signingConfig signingConfigs.release" + s[start:]
+          s = s[:start] + "\n                signingConfig signingConfigs.release" + s[start:]
           p.write_text(s, encoding="utf-8")
           PY
           grep -E 'applicationId|versionCode' android/app/build.gradle
@@ -128,7 +128,7 @@ jobs:
           test -x "$AAPT"
           "$APKSIGNER" verify --verbose "$APK"
           CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK")"
-          ACTUAL="$(printf '%s\\n' "$CERT_OUTPUT" | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1 | tr '[:lower:]' '[:upper:]' | sed 's/[^0-9A-F]//g')"
+          ACTUAL="$(printf '%s\n' "$CERT_OUTPUT" | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n 1 | tr '[:lower:]' '[:upper:]' | sed 's/[^0-9A-F]//g')"
           EXPECTED="$(printf '%s' "$EXPECTED_CERT_SHA256" | tr '[:lower:]' '[:upper:]' | sed 's/[^0-9A-F]//g')"
           if [ -z "$ACTUAL" ]; then
             echo "::error::Could not read APK signer SHA-256 fingerprint"
@@ -142,7 +142,7 @@ jobs:
             exit 1
           fi
           BADGING="$("$AAPT" dump badging "$APK")"
-          printf '%s\\n' "$BADGING" | grep -F "package: name='com.rafiqaldhaker.app' versionCode='2'" >/dev/null || {
+          printf '%s\n' "$BADGING" | grep -F "package: name='com.rafiqaldhaker.app' versionCode='2'" >/dev/null || {
             echo "::error::APK package ID or versionCode is incorrect"
             exit 1
           }
