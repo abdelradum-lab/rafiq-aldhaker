@@ -85,10 +85,16 @@
     if (notifications.length) await p.schedule({ notifications });
     return { ok: true, count: notifications.length };
   }
+  let syncing = false;
   async function syncSchedule() {
-    if (!S.on) return;
-    try { const r = await scheduleNative(); if (!r.ok) toast(r.reason); }
-    catch (_) { toast('تعذر جدولة التذكيرات. تحقق من صلاحية الإشعارات.'); }
+    if (!S.on || syncing || !native()) return;
+    syncing = true;
+    try {
+      const r = await scheduleNative();
+      if (!r.ok) toast(r.reason);
+    } catch (_) {
+      toast('تعذر تحديث التذكيرات المجدولة. تحقق من صلاحية الإشعارات.');
+    } finally { syncing = false; }
   }
   function ics() {
     const pad = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
@@ -143,5 +149,11 @@
   const fab = document.createElement('button'); fab.className = 'x-fab'; fab.textContent = '🌙';
   fab.setAttribute('aria-label', 'التقويم والتذكيرات'); fab.onclick = () => { render(); dlg.showModal(); };
   document.body.append(dlg, fab); paint();
+  // Rebuild the rolling 30-day fasting reminders whenever the app starts
+  // or returns to the foreground. Daily reminders are also safely refreshed.
   if (S.on) setTimeout(syncSchedule, 1200);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncSchedule();
+  });
+  window.addEventListener('pageshow', () => syncSchedule());
 })();
