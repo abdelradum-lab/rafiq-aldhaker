@@ -1,10 +1,13 @@
-const CACHE = 'rafiq-v4';
+const CACHE = 'rafiq-v5';
 const APP_SHELL = [
   './',
   'index.html',
   'styles.css',
+  'features.css',
   'app.js',
   'data.js',
+  'data-extra.js',
+  'features.js',
   'manifest.json',
   'privacy-policy.html'
 ];
@@ -42,13 +45,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Only cache same-origin files strictly
   if (url.origin !== location.origin) return;
 
   const isStaticAsset = STATIC_ASSETS.some(asset => url.pathname.endsWith('/' + asset) || url.pathname === '/' + asset);
 
   if (isStaticAsset) {
-    // Cache-first for large immutable offline files (Quran JSON, font, icons)
     event.respondWith(
       caches.match(req).then(cached => cached || fetch(req).then(res => {
         if (res && res.ok) {
@@ -61,7 +62,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Stale-while-revalidate for app shell so updates appear smoothly while staying offline-ready
   event.respondWith(
     caches.match(req).then(cached => {
       const networkFetch = fetch(req)

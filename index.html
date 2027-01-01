@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="description" content="رفيق الذاكر — تطبيق إسلامي مجاني بدون إعلانات يجمع القرآن الكريم أوفلاين، الأذكار مع العداد، السبحة الإلكترونية باسم الذكر، مواقيت الصلاة، القبلة، وإحصائيات مجهولة الهوية.">
+  <meta name="description" content="رفيق الذاكر — تطبيق إسلامي مجاني بدون إعلانات يجمع القرآن الكريم أوفلاين، تلاوات المنشاوي وماهر المعيقلي وياسر الدوسري بتشغيل تلقائي، الأذكار، السبحة، مواقيت الصلاة (12 ساعة) وخلفيات الأذان، وزاد الذاكر.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://*.mp3quran.net https://cdn.mp3quran.net; connect-src 'self' https://api.alquran.cloud https://api.aladhan.com https://mp3quran.net https://*.mp3quran.net https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
@@ -16,6 +16,7 @@
   <meta name="apple-mobile-web-app-title" content="رفيق الذاكر">
   <meta name="theme-color" content="#0f3d34">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="features.css">
 </head>
 <body>
   <header class="app-header">
@@ -44,6 +45,21 @@
         <button id="audioCloseBtn" class="audio-close" type="button" aria-label="إغلاق المشغل">×</button>
       </div>
       <audio id="player" controls preload="none"></audio>
+      <div class="audio-controls-row">
+        <div class="row">
+          <button id="audioPrevBtn" class="audio-chip" type="button">السابقة</button>
+          <button id="audioNextBtn" class="audio-chip" type="button">التالية</button>
+          <button id="audioAutoBtn" class="audio-chip active" type="button">تشغيل تلقائي ✓</button>
+        </div>
+        <select id="sleepTimerSel" class="audio-sleep-sel" aria-label="مؤقت النوم">
+          <option value="0">مؤقت النوم: إيقاف</option>
+          <option value="15">إيقاف بعد 15 د</option>
+          <option value="30">إيقاف بعد 30 د</option>
+          <option value="45">إيقاف بعد 45 د</option>
+          <option value="60">إيقاف بعد 60 د</option>
+          <option value="end">عند نهاية السورة</option>
+        </select>
+      </div>
     </div>
   </div>
 
@@ -54,6 +70,8 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script src="data-extra.js"></script>
+  <script src="features.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -3,10 +3,10 @@
 
   const QURAN_API = 'https://api.alquran.cloud/v1/';
   const ALADHAN_API = 'https://api.aladhan.com/v1/';
-  const MP3QURAN_API = 'https://mp3quran.net/api/v3/reciters?language=ar';
+  const MP3QURAN_API = 'https://www.mp3quran.net/api/v3/reciters?language=ar';
   const COUNTER_BASE = 'https://abacus.jasoncameron.dev';
   const COUNTER_NS = 'rafiq-aldhaker-app';
-  const ADHAN_CHANNEL_ID = 'adhan_channel_v1';
+  const ADHAN_CHANNEL_ID = 'adhan_channel_v2';
   const ADHAN_SOUND_FILE = 'adhan.mp3';
 
   const main = document.getElementById('appMain');
@@ -299,6 +299,8 @@
     }
   }
   applyTheme(STORAGE.get('app_theme', 'light'));
+  document.documentElement.setAttribute('data-senior', STORAGE.get('senior_mode', false) ? 'true' : 'false');
+  const fmt12 = t => (window.RafiqFeatures ? window.RafiqFeatures.formatTime12(t) : String(t || ''));
   themeToggleBtn.onclick = () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     applyTheme(next);
@@ -306,6 +308,89 @@
   };
 
   // --- Audio Dock Control ---
+  let playlistState = { reciterName: 'محمد صديق المنشاوي', moshaf: null, surahs: [], index: -1 };
+  let autoPlayEnabled = STORAGE.get('audio_autoplay_next', true);
+  let sleepTimerHandle = null;
+  let sleepAtSurahEnd = false;
+
+  const audioPrevBtn = document.getElementById('audioPrevBtn');
+  const audioNextBtn = document.getElementById('audioNextBtn');
+  const audioAutoBtn = document.getElementById('audioAutoBtn');
+  const sleepTimerSel = document.getElementById('sleepTimerSel');
+
+  function syncAutoBtn() {
+    if (!audioAutoBtn) return;
+    audioAutoBtn.classList.toggle('active', !!autoPlayEnabled);
+    audioAutoBtn.textContent = autoPlayEnabled ? 'تشغيل تلقائي ✓' : 'تشغيل تلقائي: لا';
+  }
+  syncAutoBtn();
+
+  if (audioAutoBtn) {
+    audioAutoBtn.onclick = () => {
+      autoPlayEnabled = !autoPlayEnabled;
+      STORAGE.set('audio_autoplay_next', autoPlayEnabled);
+      syncAutoBtn();
+      showToast(autoPlayEnabled ? 'سيتم تشغيل السورة التالية تلقائياً' : 'تم إيقاف التشغيل التلقائي');
+    };
+  }
+
+  if (sleepTimerSel) {
+    sleepTimerSel.onchange = () => {
+      clearTimeout(sleepTimerHandle);
+      sleepTimerHandle = null;
+      sleepAtSurahEnd = false;
+      const val = sleepTimerSel.value;
+      if (val === 'end') {
+        sleepAtSurahEnd = true;
+        showToast('وضع النوم: ستتوقف التلاوة بنهاية السورة');
+      } else if (Number(val) > 0) {
+        const mins = Number(val);
+        sleepTimerHandle = setTimeout(() => {
+          player.pause();
+          sleepTimerSel.value = '0';
+          showToast('انتهى مؤقت النوم — تم إيقاف التلاوة');
+        }, mins * 60 * 1000);
+        showToast(`مؤقت النوم: إيقاف بعد ${mins} دقيقة`);
+      }
+    };
+  }
+
+  function playSurahAtIndex(idx) {
+    const { moshaf, surahs, reciterName } = playlistState;
+    if (!moshaf || !Array.isArray(surahs) || !surahs.length) return false;
+    const allowed = String(moshaf.surah_list || '').split(',').map(x => Number(x.trim()));
+    const wrapped = (idx + surahs.length) % surahs.length;
+    const target = surahs[wrapped];
+    if (!target || !allowed.includes(target.number)) return false;
+    playlistState.index = wrapped;
+    const url = moshaf.server + String(target.number).padStart(3, '0') + '.mp3';
+    showAudioDock(`${target.name} — ${reciterName} (${moshaf.name})`, url);
+    return true;
+  }
+
+  function stepSurah(delta) {
+    const { surahs, index } = playlistState;
+    if (!surahs.length || index < 0) return;
+    for (let step = 1; step <= surahs.length; step++) {
+      if (playSurahAtIndex(index + delta * step)) return;
+    }
+  }
+
+  if (audioPrevBtn) audioPrevBtn.onclick = () => stepSurah(-1);
+  if (audioNextBtn) audioNextBtn.onclick = () => stepSurah(1);
+
+  player.addEventListener('ended', () => {
+    if (sleepAtSurahEnd) {
+      sleepAtSurahEnd = false;
+      if (sleepTimerSel) sleepTimerSel.value = '0';
+      showToast('توقفت التلاوة بنهاية السورة');
+      return;
+    }
+    if (autoPlayEnabled && playlistState.surahs.length && playlistState.index >= 0) {
+      stepSurah(1);
+    }
+  });
+
   function showAudioDock(label, src) {
     if (!isSafeHttpsUrl(src, ALLOWED_AUDIO_HOSTS)) {
       showToast('رابط الصوت غير آمن أو غير مدعوم.');
@@ -320,6 +405,7 @@
 
   document.getElementById('audioCloseBtn').onclick = () => {
     player.pause();
+    clearTimeout(sleepTimerHandle);
     audioDock.classList.add('hidden');
     document.body.classList.remove('has-audio');
   };
@@ -403,15 +489,24 @@
     }
   }
 
+  function logDailyActivity(delta = 1) {
+    const hist = STORAGE.get('daily_activity_log', {});
+    const k = todayKey();
+    hist[k] = safeInt(hist[k], 0) + safeInt(delta, 0, 0, 1000);
+    STORAGE.set('daily_activity_log', hist);
+  }
+
   function incrementPersonalAdhkar(delta = 1) {
     const total = safeInt(STORAGE.get('stats_lifetime_adhkar', 0)) + delta;
     STORAGE.set('stats_lifetime_adhkar', total);
+    logDailyActivity(delta);
     queueCommunityDhikr(delta);
   }
 
   function incrementPersonalTasbih(delta = 1) {
     const total = safeInt(STORAGE.get('stats_lifetime_tasbih', 0)) + delta;
     STORAGE.set('stats_lifetime_tasbih', total);
+    logDailyActivity(delta);
     queueCommunityDhikr(delta);
   }
 
@@ -793,7 +888,7 @@
     if (nextP) {
       el('span', `الصلاة القادمة • ${formatDiff(nextP.diff)}`, 'label', pMeta);
       el('span', PRAYER_NAMES[nextP.key], 'val', pMeta);
-      el('span', cleanTime(times[nextP.key]), 'hero-prayer-time', heroBottom);
+      el('span', fmt12(times[nextP.key]), 'hero-prayer-time', heroBottom);
     } else {
       el('span', 'مواقيت الصلاة والأذان', 'label', pMeta);
       el('span', 'حدد موقعك لعرض المواقيت', 'val', pMeta);
@@ -876,7 +971,8 @@
 
     addTile('القرآن الكريم', '114 سورة أوفلاين', 'book', 'tone-gold', 'القرآن');
     addTile('السبحة الإلكترونية', `${formatNumber(getSebhaState().totalCount)} تسبيحة`, 'beads', 'tone-green', 'السبحة');
-    addTile('مواقيت الصلاة', nextP ? `${PRAYER_NAMES[nextP.key]} ${cleanTime(times[nextP.key])}` : 'حسب موقعك', 'clock', 'tone-teal', 'الصلاة');
+    addTile('مواقيت الصلاة', nextP ? `${PRAYER_NAMES[nextP.key]} ${fmt12(times[nextP.key])}` : 'حسب موقعك', 'clock', 'tone-teal', 'الصلاة');
+    addTile('زاد الذاكر', 'ورد • زكاة • قضاء', 'sparkles', 'tone-gold', 'زاد');
     addTile('اتجاه القبلة', 'بوصلة ذكية', 'compass', 'tone-moon', 'القبلة');
     statsTileSub = addTile('الإحصائيات', isPrivacyMode() ? 'وضع الخصوصية' : `${formatNumber(globalStatsCache.users)} مستخدم`, 'chart', 'tone-sun', 'الإحصائيات');
     addTile('الحماية والأمان', 'بدون إعلانات', 'shield', 'tone-slate', 'الإحصائيات');
@@ -1043,11 +1139,13 @@
     });
   }
 
-  // --- QURAN VIEW ---
+  // --- QURAN VIEW (Minshawi, Maher Al-Muaiqly, Yasser Al-Dosari + Auto-play) ---
   async function renderQuran(v) {
     el('div', 'جاري تحميل فهرس المصحف...', 'card compact text-center muted');
     let surahs = [];
-    let moshaf = MINSHAWI_FALLBACK;
+    let reciters = (typeof HQ_RECITERS !== 'undefined' && HQ_RECITERS.length)
+      ? HQ_RECITERS
+      : [{ id: 'minshawi', name: 'محمد صديق المنشاوي', short: 'المنشاوي', moshaf: MINSHAWI_FALLBACK }];
 
     try {
       surahs = await loadQuran();
@@ -1056,33 +1154,49 @@
       surahs = sRes.data.map(s => ({ number: s.number, name: s.name, ayahs: null }));
     }
 
-    const reciterPromise = getJson(MP3QURAN_API, 6000)
-      .then(r => {
-        const live = (r.reciters || [])
-          .filter(x => x.name && x.name.includes('المنشاوي') && x.name.includes('صديق'))
-          .flatMap(x => x.moshaf || [])
-          .filter(m => m && m.server && isSafeHttpsUrl(m.server, ALLOWED_AUDIO_HOSTS));
-        return live.length ? live : MINSHAWI_FALLBACK;
-      })
-      .catch(() => MINSHAWI_FALLBACK);
-
     if (v !== view) return;
     clearNode(main);
 
     const controlsCard = el('div', '', 'card compact');
-    el('div', 'القرآن الكريم كاملاً (أوفلاين) — القارئ: محمد صديق المنشاوي', 'fw-800', controlsCard);
+    el('div', 'القرآن الكريم (أوفلاين) — تشغيل تلقائي سورة بعد سورة', 'fw-800', controlsCard);
+
+    let activeReciterId = STORAGE.get('selected_reciter_id', 'minshawi');
+    if (!reciters.some(r => r.id === activeReciterId)) activeReciterId = reciters[0].id;
+    let currentReciter = reciters.find(r => r.id === activeReciterId) || reciters[0];
+    let moshaf = currentReciter.moshaf;
+
+    const reciterSel = el('select', '', 'w-full mt-8', controlsCard);
+    reciters.forEach(r => reciterSel.add(new Option(`القارئ: الشيخ ${r.name}`, r.id)));
+    reciterSel.value = activeReciterId;
+
     const sel = el('select', '', 'w-full mt-8', controlsCard);
-    const savedMoshafIdx = safeInt(STORAGE.get('selected_moshaf_idx', 0));
     const fillSelect = list => {
       moshaf = list;
-      const prev = Math.min(savedMoshafIdx, list.length - 1);
+      const savedIdx = safeInt(STORAGE.get(`selected_moshaf_${currentReciter.id}`, 0));
       clearNode(sel);
       list.forEach((m, i) => sel.add(new Option(m.name, String(i))));
-      sel.selectedIndex = Math.max(0, prev);
+      sel.selectedIndex = Math.max(0, Math.min(savedIdx, list.length - 1));
     };
     fillSelect(moshaf);
-    sel.onchange = () => STORAGE.set('selected_moshaf_idx', sel.selectedIndex);
-    reciterPromise.then(live => { if (v === view) fillSelect(live); });
+
+    reciterSel.onchange = () => {
+      activeReciterId = reciterSel.value;
+      STORAGE.set('selected_reciter_id', activeReciterId);
+      currentReciter = reciters.find(r => r.id === activeReciterId) || reciters[0];
+      fillSelect(currentReciter.moshaf);
+    };
+    sel.onchange = () => STORAGE.set(`selected_moshaf_${currentReciter.id}`, sel.selectedIndex);
+
+    const playHintRow = el('div', '', 'row-between mt-8', controlsCard);
+    el('span', 'جودة صوت عالية من mp3quran.net', 'muted', playHintRow);
+    const autoToggle = el('button', autoPlayEnabled ? 'التشغيل التلقائي: مفعّل ✓' : 'التشغيل التلقائي: متوقف', 'btn secondary sm', playHintRow);
+    autoToggle.type = 'button';
+    autoToggle.onclick = () => {
+      autoPlayEnabled = !autoPlayEnabled;
+      STORAGE.set('audio_autoplay_next', autoPlayEnabled);
+      syncAutoBtn();
+      autoToggle.textContent = autoPlayEnabled ? 'التشغيل التلقائي: مفعّل ✓' : 'التشغيل التلقائي: متوقف';
+    };
 
     const search = el('input', '', 'search-input', controlsCard);
     search.type = 'search';
@@ -1124,12 +1238,18 @@
 
           const playBtn = el('button', '', 'btn primary sm', topBar);
           playBtn.type = 'button';
-          playBtn.append(svgIcon('play', 'icon-svg sm'), document.createTextNode('استماع بصوت المنشاوي'));
+          playBtn.append(svgIcon('play', 'icon-svg sm'), document.createTextNode(`استماع بصوت ${currentReciter.short || currentReciter.name}`));
           playBtn.onclick = () => {
             const m = moshaf[sel.selectedIndex] || moshaf[0];
             if (m && String(m.surah_list || '').split(',').includes(String(sura.number))) {
+              playlistState = {
+                reciterName: currentReciter.name,
+                moshaf: m,
+                surahs,
+                index: surahs.findIndex(x => x.number === sura.number)
+              };
               const audioUrl = m.server + String(sura.number).padStart(3, '0') + '.mp3';
-              showAudioDock(`${sura.name} — المنشاوي (${m.name})`, audioUrl);
+              showAudioDock(`${sura.name} — ${currentReciter.name} (${m.name})`, audioUrl);
             } else {
               showToast('هذه السورة غير متاحة في هذه الرواية.');
             }
@@ -1249,7 +1369,7 @@
         notifications.push({
           id: idCounter++,
           title: `حان الآن موعد أذان ${PRAYER_NAMES[key]}`,
-          body: `الساعة ${hhmm} - رفيق الذاكر`,
+          body: `الساعة ${fmt12(hhmm)} - رفيق الذاكر`,
           channelId: ADHAN_CHANNEL_ID,
           sound: ADHAN_SOUND_FILE,
           smallIcon: 'ic_stat_icon',
@@ -1358,7 +1478,7 @@
       const nb = el('div', '', 'card prayer-next');
       const r = el('div', '', 'prayer-row', nb);
       el('span', `الصلاة القادمة: ${PRAYER_NAMES[next.key]}`, '', r);
-      el('span', cleanTime(times[next.key]), 'time', r);
+      el('span', fmt12(times[next.key]), 'time', r);
       el('div', `${formatDiff(next.diff)} — الهيئة المصرية العامة للمساحة`, 'muted mt-8', nb);
     }
 
@@ -1367,7 +1487,7 @@
       const r = el('div', '', 'prayer-row', card);
       const nw = el('span', '', 'prayer-name-wrap', r);
       nw.append(svgIcon(PRAYER_ICONS[k], 'icon-svg sm'), document.createTextNode(PRAYER_NAMES[k]));
-      el('span', cleanTime(times[k]), 'time', r);
+      el('span', fmt12(times[k]), 'time', r);
     }
 
     // Adhan notifications card
@@ -1448,6 +1568,45 @@
       };
     }
 
+    // Prayer-linked Adhkar reminder note + Exact Alarm diagnostics
+    const fixNote = el('div', '', 'meaning-box mt-8', notifCard);
+    fixNote.textContent = 'ليه الأذان أحياناً مش بيشتغل في الخلفية؟ على أندرويد 12+ لازم تفتح إعدادات التطبيق ← المنبهات والتذكيرات (سماح) ← البطارية (غير مقيّد) ← الإشعارات (مفعّلة). تم تحديث قناة الصوت إلى v2 تلقائياً.';
+
+    if (isNative && LocalNotificationsPlugin && typeof LocalNotificationsPlugin.changeExactNotificationSetting === 'function') {
+      const exactBtn = el('button', 'فتح إذن المنبهات الدقيقة في أندرويد', 'btn secondary sm mt-8 w-full', notifCard);
+      exactBtn.type = 'button';
+      exactBtn.onclick = () => LocalNotificationsPlugin.changeExactNotificationSetting().catch(() => {});
+    }
+
+    // Islamic Wallpaper Selector for Adhan
+    if (typeof ADHAN_WALLPAPERS !== 'undefined') {
+      const wpCard = el('div', '', 'card compact');
+      el('div', 'خلفيات إسلامية تشتغل مع الأذان', 'fw-800', wpCard);
+      const wpGrid = el('div', '', 'wp-grid', wpCard);
+      let activeWp = STORAGE.get('adhan_wallpaper', 'emerald');
+      const wpButtons = [];
+      for (const wp of ADHAN_WALLPAPERS) {
+        const b = el('button', wp.name, `wp-choice ${wp.cls}${wp.id === activeWp ? ' active' : ''}`, wpGrid);
+        b.type = 'button';
+        b.onclick = () => {
+          activeWp = wp.id;
+          STORAGE.set('adhan_wallpaper', wp.id);
+          wpButtons.forEach(({ id, btn }) => btn.classList.toggle('active', id === activeWp));
+          showToast(`تم اختيار خلفية: ${wp.name}`);
+        };
+        wpButtons.push({ id: wp.id, btn: b });
+      }
+      const previewWpBtn = el('button', 'معاينة الأذان بالخلفية الإسلامية الآن', 'btn primary sm mt-12 w-full', wpCard);
+      previewWpBtn.type = 'button';
+      previewWpBtn.onclick = () => {
+        if (!customAdhanAudio) customAdhanAudio = new Audio('adhan.mp3');
+        player.pause();
+        customAdhanAudio.currentTime = 0;
+        customAdhanAudio.play().catch(() => {});
+        if (window.RafiqFeatures) window.RafiqFeatures.showAdhanOverlay('معاينة أذان الفجر', '05:12');
+      };
+    }
+
     const qiblaBtn = el('button', '', 'btn secondary sm mt-8 w-full', notifCard);
     qiblaBtn.type = 'button';
     qiblaBtn.append(svgIcon('compass', 'icon-svg sm'), document.createTextNode('فتح بوصلة القبلة'));
@@ -1472,19 +1631,31 @@
     }
   }
 
-  // Foreground safeguard for web audio adhan
+  // Foreground safeguard for Adhan + Islamic wallpaper overlay
   setInterval(() => {
-    if (!times || isNative || !customAdhanAudio) return;
+    if (!times) return;
     const nowStr = new Date().toTimeString().slice(0, 5);
     if (nowStr === lastForegroundAdhan) return;
     const hit = PRAYER_KEYS.find(k => cleanTime(times[k]) === nowStr);
     if (hit) {
       lastForegroundAdhan = nowStr;
       player.pause();
+      if (!customAdhanAudio) customAdhanAudio = new Audio('adhan.mp3');
       customAdhanAudio.currentTime = 0;
       customAdhanAudio.play().catch(() => {});
+      if (window.RafiqFeatures) {
+        window.RafiqFeatures.showAdhanOverlay(`أذان ${PRAYER_NAMES[hit]}`, cleanTime(times[hit]));
+      }
     }
   }, 10000);
+
+  if (isNative && LocalNotificationsPlugin && typeof LocalNotificationsPlugin.addListener === 'function') {
+    LocalNotificationsPlugin.addListener('localNotificationReceived', n => {
+      if (window.RafiqFeatures && n && n.title) {
+        window.RafiqFeatures.showAdhanOverlay(n.title, new Date().toTimeString().slice(0, 5));
+      }
+    }).catch(() => {});
+  }
 
   // --- QIBLA VIEW ---
   async function renderQibla(v) {
@@ -1986,6 +2157,7 @@
     'الصلاة': renderPrayers,
     'القبلة': renderQibla,
     'السبحة': renderSebha,
+    'زاد': () => window.RafiqFeatures && window.RafiqFeatures.renderZadHub(main, window.RafiqAPI),
     'الإحصائيات': renderStats
   };
 
@@ -1994,8 +2166,33 @@
     { key: 'أذكار الصباح', label: 'الأذكار', icon: 'sun', match: t => ADHKAR_KEYS.includes(t) },
     { key: 'القرآن', label: 'القرآن', icon: 'book', match: t => t === 'القرآن' },
     { key: 'السبحة', label: 'السبحة', icon: 'beads', match: t => t === 'السبحة' },
-    { key: 'الصلاة', label: 'الصلاة', icon: 'clock', match: t => t === 'الصلاة' || t === 'القبلة' }
+    { key: 'الصلاة', label: 'الصلاة', icon: 'clock', match: t => t === 'الصلاة' || t === 'القبلة' },
+    { key: 'زاد', label: 'زاد', icon: 'sparkles', match: t => t === 'زاد' }
   ];
+
+  // Volume key tasbih support while Sebha screen is active
+  window.addEventListener('keydown', e => {
+    if (activeTab !== 'السبحة' || !STORAGE.get('volume_tasbih', false)) return;
+    if (e.key === 'AudioVolumeUp' || e.key === 'AudioVolumeDown' || e.key === 'VolumeUp' || e.key === 'VolumeDown') {
+      const btn = document.querySelector('.sebha-btn');
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+  });
+
+  window.RafiqAPI = {
+    el,
+    clearNode,
+    storage: STORAGE,
+    svgIcon,
+    showToast,
+    haptic,
+    openTab,
+    todayKey,
+    sanitizeText,
+    incrementDhikr: incrementPersonalAdhkar,
+    incrementTasbih: incrementPersonalTasbih,
+    stopAdhanAudio: () => { if (customAdhanAudio) customAdhanAudio.pause(); }
+  };
 
   const bottomNavButtons = [];
   for (const item of BOTTOM_NAV_ITEMS) {

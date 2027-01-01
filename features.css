@@ -1,0 +1,217 @@
+/* Rafiq Aldhaker v3.0 — Wallpapers, Adhan Overlay, Senior Mode, Audio Controls & Widget Preview */
+
+/* Senior Mode: Large clear typography and oversized tap targets */
+[data-senior="true"] body {
+  font-size: 19px;
+}
+[data-senior="true"] .dhikr-text,
+[data-senior="true"] .q {
+  font-size: 28px !important;
+  line-height: 2.35 !important;
+}
+[data-senior="true"] .count-btn,
+[data-senior="true"] .btn {
+  font-size: 18px !important;
+  padding: 14px 18px !important;
+}
+[data-senior="true"] .sebha-btn {
+  width: 236px;
+  height: 236px;
+}
+[data-senior="true"] .sebha-count {
+  font-size: 68px;
+}
+
+/* Islamic Wallpaper Themes */
+.wp-emerald {
+  background: radial-gradient(circle at 80% 18%, rgba(244, 227, 178, 0.22), transparent 40%),
+              linear-gradient(155deg, #07221d 0%, #0f3d34 48%, #1c6b59 100%);
+  color: #fff8e6;
+}
+.wp-madinah {
+  background: radial-gradient(circle at 50% 12%, rgba(255, 225, 148, 0.34), transparent 45%),
+              linear-gradient(160deg, #1b2838 0%, #244a4c 52%, #7c6230 100%);
+  color: #fff8e6;
+}
+.wp-andalus {
+  background: radial-gradient(circle at 20% 25%, rgba(212, 173, 90, 0.24), transparent 42%),
+              linear-gradient(150deg, #1b1e2b 0%, #1d3c45 55%, #11302a 100%);
+  color: #fff8e6;
+}
+.wp-noor {
+  background: radial-gradient(circle at 50% 22%, rgba(255, 244, 204, 0.3), transparent 48%),
+              linear-gradient(165deg, #0c2f29 0%, #175c4f 60%, #2a7866 100%);
+  color: #fff8e6;
+}
+
+.wp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.wp-choice {
+  border-radius: 14px;
+  padding: 14px 10px;
+  border: 2px solid transparent;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.wp-choice.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+
+/* Full-screen Adhan Wallpaper Overlay */
+.adhan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  text-align: center;
+  animation: viewFade 0.25s ease;
+}
+
+.adhan-overlay-inner {
+  max-width: 420px;
+  width: 100%;
+  background: rgba(7, 26, 22, 0.35);
+  border: 1px solid rgba(244, 227, 178, 0.32);
+  border-radius: 28px;
+  padding: 36px 24px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.adhan-emblem {
+  font-size: 56px;
+  margin-bottom: 10px;
+}
+
+.adhan-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+.adhan-prayer-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  color: #fff9ec;
+}
+
+.adhan-time-12 {
+  font-size: 40px;
+  font-weight: 800;
+  color: var(--gold);
+  margin: 14px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.adhan-wp-sub {
+  font-size: 12.5px;
+  color: rgba(255, 248, 230, 0.8);
+  margin-bottom: 24px;
+}
+
+.adhan-stop-btn {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 800;
+  background: var(--gold);
+  color: #0b312a;
+  border: none;
+  border-radius: 16px;
+}
+
+/* Widget Preview Card */
+.widget-preview {
+  border: 1px solid rgba(244, 227, 178, 0.25);
+  padding: 18px;
+}
+.widget-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.widget-ayah {
+  font-family: "Amiri Quran", "Traditional Arabic", serif;
+  font-size: 22px;
+  line-height: 2;
+  color: #fff9ec;
+  margin: 10px 0 6px;
+}
+.widget-action {
+  font-size: 13px;
+  color: rgba(255, 248, 230, 0.9);
+  line-height: 1.6;
+}
+.widget-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff8e6;
+  border-color: rgba(244, 227, 178, 0.28);
+}
+
+/* Meaning Box */
+.meaning-box {
+  background: var(--gold-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+/* Enhanced Audio Dock Controls */
+.audio-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.audio-chip {
+  border: 1px solid rgba(244, 227, 178, 0.26);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff8e6;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.audio-chip.active {
+  background: var(--gold);
+  color: #0b312a;
+  border-color: var(--gold);
+}
+.audio-sleep-sel {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff8e6;
+  border: 1px solid rgba(244, 227, 178, 0.28);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+}
+.audio-sleep-sel option {
+  color: #132822;
+  background: #fff;
+}
+.bottom-nav-inner {
+  grid-template-columns: repeat(6, 1fr);
+}
