@@ -1,9 +1,10 @@
-const CACHE = 'rafiq-v5';
+const CACHE = 'rafiq-v6';
 const APP_SHELL = [
   './',
   'index.html',
   'styles.css',
   'features.css',
+  'boot-guard.js',
   'app.js',
   'data.js',
   'data-extra.js',
@@ -41,7 +42,7 @@ self.addEventListener('fetch', event => {
   let url;
   try {
     url = new URL(req.url);
-  } catch {
+  } catch (_e) {
     return;
   }
 
@@ -62,18 +63,16 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Network-first for APP_SHELL so HTML/CSS/JS never mismatch versions after an update
   event.respondWith(
-    caches.match(req).then(cached => {
-      const networkFetch = fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE).then(cache => cache.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then(res => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE).then(cache => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

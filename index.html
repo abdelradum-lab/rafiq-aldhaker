@@ -6,7 +6,7 @@
   <meta name="description" content="رفيق الذاكر — تطبيق إسلامي مجاني بدون إعلانات يجمع القرآن الكريم أوفلاين، تلاوات المنشاوي وماهر المعيقلي وياسر الدوسري بتشغيل تلقائي، الأذكار، السبحة، مواقيت الصلاة (12 ساعة) وخلفيات الأذان، وزاد الذاكر.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: https://*.mp3quran.net https://cdn.mp3quran.net; connect-src 'self' https://api.alquran.cloud https://api.aladhan.com https://mp3quran.net https://*.mp3quran.net https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://localhost capacitor://localhost data: blob:; script-src 'self' https://localhost capacitor://localhost; style-src 'self' 'unsafe-inline' https://localhost capacitor://localhost; img-src 'self' data: blob: https://localhost capacitor://localhost; font-src 'self' data: https://localhost capacitor://localhost; media-src 'self' blob: https://*.mp3quran.net https://cdn.mp3quran.net; connect-src 'self' https://localhost capacitor://localhost https://api.alquran.cloud https://api.aladhan.com https://mp3quran.net https://*.mp3quran.net https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>رفيق الذاكر — تطبيق إسلامي متكامل</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -69,6 +69,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="boot-guard.js"></script>
   <script src="data.js"></script>
   <script src="data-extra.js"></script>
   <script src="features.js"></script>

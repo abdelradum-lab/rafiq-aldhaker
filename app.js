@@ -29,14 +29,14 @@
   const ALLOWED_AUDIO_HOSTS = ['mp3quran.net'];
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
-  function safeInt(val, fallback = 0, min = 0, max = 1_000_000_000) {
+  function safeInt(val, fallback = 0, min = 0, max = 1000000000) {
     const n = Number(val);
     if (!Number.isFinite(n)) return fallback;
     return Math.max(min, Math.min(max, Math.floor(n)));
   }
 
   function sanitizeText(str, maxLen = 120) {
-    return String(str ?? '')
+    return String(str !== undefined && str !== null ? str : '')
       .replace(/[\u0000-\u001F\u007F]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
@@ -49,7 +49,7 @@
       if (u.protocol !== 'https:') return false;
       const host = u.hostname.toLowerCase();
       return allowedHostSuffixes.some(s => host === s || host.endsWith('.' + s));
-    } catch {
+    } catch (_e) {
       return false;
     }
   }
@@ -63,7 +63,7 @@
   }
 
   function clearNode(node) {
-    node.replaceChildren();
+    while (node.firstChild) node.removeChild(node.firstChild);
   }
 
   const ICONS = {
@@ -253,19 +253,19 @@
       try {
         const raw = localStorage.getItem(key);
         return raw == null ? fallback : JSON.parse(raw);
-      } catch {
+      } catch (_e) {
         return fallback;
       }
     },
     set(key, val) {
       try {
         localStorage.setItem(key, JSON.stringify(val));
-      } catch {}
+      } catch (_e) {}
     },
     remove(key) {
       try {
         localStorage.removeItem(key);
-      } catch {}
+      } catch (_e) {}
     }
   };
 
@@ -434,12 +434,12 @@
       hijri = new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       }).format(now);
-    } catch {
+    } catch (_e) {
       try {
         hijri = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', {
           day: 'numeric', month: 'long', year: 'numeric'
         }).format(now);
-      } catch {
+      } catch (_e) {
         hijri = '';
       }
     }
@@ -447,7 +447,7 @@
       gregorian = new Intl.DateTimeFormat('ar-EG', {
         day: 'numeric', month: 'long', year: 'numeric'
       }).format(now);
-    } catch {
+    } catch (_e) {
       gregorian = todayKey();
     }
     return { hijri, gregorian };
@@ -528,7 +528,7 @@
 
   function notifyGlobalStatsListeners() {
     globalStatsListeners.forEach(fn => {
-      try { fn(globalStatsCache); } catch {}
+      try { fn(globalStatsCache); } catch (_e) {}
     });
   }
 
@@ -543,8 +543,8 @@
       if (r.status === 404) return 0;
       if (!r.ok) return null;
       const data = await r.json();
-      return typeof data?.value === 'number' && Number.isFinite(data.value) ? Math.floor(data.value) : null;
-    } catch {
+      return data && typeof data.value === 'number' && Number.isFinite(data.value) ? Math.floor(data.value) : null;
+    } catch (_e) {
       return null;
     } finally {
       clearTimeout(t);
@@ -559,7 +559,7 @@
       try {
         const isRegistered = !!STORAGE.get('rafiq_user_registered_v1', false);
         let sessionCounted = false;
-        try { sessionCounted = sessionStorage.getItem('rafiq_session_counted_v1') === '1'; } catch {}
+        try { sessionCounted = sessionStorage.getItem('rafiq_session_counted_v1') === '1'; } catch (_e) {}
 
         const usersOp = isRegistered ? 'get' : 'hit';
         const visitsOp = (countVisit && !sessionCounted) ? 'hit' : 'get';
@@ -571,7 +571,7 @@
           counterRequest(dhikrOp, 'dhikr-milestones')
         ]);
 
-        const next = { ...globalStatsCache };
+        const next = Object.assign({}, globalStatsCache);
         let anyOk = false;
 
         if (usersVal.status === 'fulfilled' && usersVal.value !== null) {
@@ -583,7 +583,7 @@
           next.visits = visitsVal.value;
           anyOk = true;
           if (countVisit && !sessionCounted) {
-            try { sessionStorage.setItem('rafiq_session_counted_v1', '1'); } catch {}
+            try { sessionStorage.setItem('rafiq_session_counted_v1', '1'); } catch (_e) {}
           }
         }
         if (dhikrVal.status === 'fulfilled' && dhikrVal.value !== null) {
@@ -601,7 +601,7 @@
           STORAGE.set('cached_global_stats', next);
           notifyGlobalStatsListeners();
         }
-      } catch {
+      } catch (_e) {
         // Offline or unreachable — keep cached numbers silently
       } finally {
         globalStatsPromise = null;
@@ -626,7 +626,7 @@
               if (val !== null) {
                 pendingCommunityDhikr = Math.max(0, pendingCommunityDhikr - 10);
                 STORAGE.set('pending_community_dhikr', pendingCommunityDhikr);
-                globalStatsCache = { ...globalStatsCache, dhikr: val, updatedAt: new Date().toISOString() };
+                globalStatsCache = Object.assign({}, globalStatsCache, { dhikr: val, updatedAt: new Date().toISOString() });
                 STORAGE.set('cached_global_stats', globalStatsCache);
                 notifyGlobalStatsListeners();
               }
@@ -762,7 +762,7 @@
         const a = s && s.ayahs.find(x => x.n === Number(aStr));
         if (a) return { isSurah: false, text: a.t };
       }
-    } catch {}
+    } catch (_e) {}
     if (ref.startsWith('s')) {
       const d = (await getJson(QURAN_API + 'surah/' + encodeURIComponent(ref.slice(1)) + '/quran-uthmani')).data;
       return {
@@ -801,7 +801,7 @@
 
   function getAllSebhaItems() {
     const defaults = (typeof SEBHA_PRESETS !== 'undefined' && Array.isArray(SEBHA_PRESETS))
-      ? SEBHA_PRESETS.map(p => ({ ...p, custom: false }))
+      ? SEBHA_PRESETS.map(p => (Object.assign({}, p, { custom: false })))
       : [{ id: 'subhan', name: 'سُبْحَانَ اللَّهِ', target: 33, custom: false }];
     return [...defaults, ...getCustomSebhaItems()];
   }
@@ -1119,7 +1119,7 @@
       copyBtn.append(svgIcon('copy', 'icon-svg sm'));
       copyBtn.onclick = () => {
         if (!loadedText) return;
-        navigator.clipboard?.writeText(loadedText)
+        (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(loadedText) : Promise.reject())
           .then(() => showToast('تم نسخ النص'))
           .catch(() => showToast('تعذر النسخ'));
       };
@@ -1149,7 +1149,7 @@
 
     try {
       surahs = await loadQuran();
-    } catch {
+    } catch (_e) {
       const sRes = await getJson(QURAN_API + 'surah');
       surahs = sRes.data.map(s => ({ number: s.number, name: s.name, ayahs: null }));
     }
@@ -1265,7 +1265,7 @@
               if (my !== view) return;
               clearNode(c);
               renderSurahElements(res.surah, c);
-            } catch {
+            } catch (_e) {
               if (my === view) c.textContent = 'تعذر تحميل السورة.';
             }
           }
@@ -1330,7 +1330,7 @@
         lights: true,
         lightColor: '#0f3d34'
       });
-    } catch {}
+    } catch (_e) {}
     return true;
   }
 
@@ -1338,12 +1338,12 @@
     if (!isNative || !LocalNotificationsPlugin) return;
     try {
       const pending = await LocalNotificationsPlugin.getPending();
-      if (pending.notifications?.length) {
+      if (pending && pending.notifications && pending.notifications.length) {
         await LocalNotificationsPlugin.cancel({
           notifications: pending.notifications.map(n => ({ id: n.id }))
         });
       }
-    } catch {}
+    } catch (_e) {}
   }
 
   async function scheduleUpcomingAdhans(daysTimings) {
@@ -1408,7 +1408,7 @@
           days.push({ date: cal2.data[i].date.gregorian.date, timings: cal2.data[i].timings });
         }
       }
-    } catch {
+    } catch (_e) {
       const d = await getJson(`${ALADHAN_API}timings/${dd}-${mm}-${yyyy}?latitude=${lat}&longitude=${lon}&method=5`);
       days.push({ date: `${dd}-${mm}-${yyyy}`, timings: d.data.timings });
     }
@@ -1427,15 +1427,15 @@
 
     try {
       coords = await getLocationCoords();
-    } catch {
+    } catch (_e) {
       coords = STORAGE.get('last_coords', { latitude: 30.0444, longitude: 31.2357, label: 'القاهرة (افتراضي)' });
     }
 
     try {
       days = await fetchPrayerSchedule(coords);
-    } catch {
+    } catch (_e) {
       days = STORAGE.get('cached_prayer_days', null);
-      if (days?.length) {
+      if (days && days.length) {
         times = days[0].timings;
         offlineNote = 'يتم عرض آخر مواقيت محفوظة بدون إنترنت.';
       }
@@ -1508,7 +1508,7 @@
     const schedBtn = el('button', enabled ? 'تحديث جدول الأذان' : 'تفعيل الأذان التلقائي', 'btn primary sm', btnRow);
     schedBtn.type = 'button';
     schedBtn.onclick = async () => {
-      if (!days?.length) {
+      if (!days || !days.length) {
         updateStatus(false, 'لا توجد مواقيت محملة حالياً');
         return;
       }
@@ -1617,14 +1617,14 @@
     f.type = 'file';
     f.accept = 'audio/*';
     f.onchange = () => {
-      const file = f.files?.[0];
+      const file = f.files && f.files[0];
       if (!file) return;
       customAdhanAudio = new Audio(URL.createObjectURL(file));
       customAdhanAudio.play().then(() => customAdhanAudio.pause()).catch(() => {});
       showToast('تم اختيار صوت المؤذن المخصص');
     };
 
-    if (isNative && enabled && days?.length) {
+    if (isNative && enabled && days && days.length) {
       scheduleUpcomingAdhans(days)
         .then(res => { if (res.ok && v === view) updateStatus(true, `مفعّلة (${res.count} أذان مجدول)`); })
         .catch(() => {});
@@ -1663,7 +1663,7 @@
     let coords;
     try {
       coords = await getLocationCoords();
-    } catch {
+    } catch (_e) {
       coords = STORAGE.get('last_coords', { latitude: 30.0444, longitude: 31.2357, label: 'القاهرة (افتراضي)' });
     }
     if (v !== view) return;
@@ -1693,7 +1693,7 @@
 
     let currentAngle = dir;
     const onTurn = e => {
-      const h = e.webkitCompassHeading ?? (e.alpha != null ? (360 - e.alpha) % 360 : null);
+      const h = e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.alpha != null ? (360 - e.alpha) % 360 : null);
       if (h == null) return;
       const target = ((dir - h) % 360 + 360) % 360;
       const delta = ((target - currentAngle + 540) % 360) - 180;
@@ -1723,7 +1723,7 @@
           } else {
             readout.textContent = 'يرجى السماح بصلاحية البوصلة من الإعدادات.';
           }
-        } catch {
+        } catch (_e) {
           readout.textContent = 'تعذر تفعيل البوصلة.';
         }
       };
@@ -2139,7 +2139,7 @@
         }, 3200);
         return;
       }
-      try { localStorage.clear(); } catch {}
+      try { localStorage.clear(); } catch (_e) {}
       showToast('تم مسح البيانات المحلية');
       openTab('الرئيسية');
     };
@@ -2226,7 +2226,7 @@
     scrollTo(0, 0);
     try {
       await TABS[target](v);
-    } catch {
+    } catch (_e) {
       if (v === view) fail();
     }
   }
@@ -2236,9 +2236,13 @@
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 
-  // Boot
-  recordDailySession();
-  loadQuran().catch(() => {});
-  syncGlobalStats({ countVisit: true });
-  openTab('الرئيسية');
+  // Boot safely (never leave a blank white screen)
+  try { recordDailySession(); } catch (_e) {}
+  try { loadQuran().catch(function () {}); } catch (_e) {}
+  try { syncGlobalStats({ countVisit: true }); } catch (_e) {}
+  try { openTab('الرئيسية'); } catch (err) {
+    if (main) {
+      main.textContent = 'حدث خطأ أثناء تشغيل التطبيق: ' + (err && err.message ? err.message : String(err));
+    }
+  }
 })();

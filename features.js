@@ -59,7 +59,7 @@
     stopBtn.onclick = () => {
       try {
         if (window.RafiqAPI.stopAdhanAudio) window.RafiqAPI.stopAdhanAudio();
-      } catch {}
+      } catch (_e) {}
       overlay.remove();
     };
 
@@ -98,7 +98,7 @@
     shareBtn.onclick = () => shareOnWhatsApp(`${todayAyah.ayah} (${todayAyah.ref})\n${todayAyah.action}`);
     const copyW = el('button', 'نسخ البطاقة', 'btn sm widget-btn', wRow);
     copyW.type = 'button';
-    copyW.onclick = () => navigator.clipboard?.writeText(`${todayAyah.ayah} (${todayAyah.ref})\n${todayAyah.action}`).then(() => showToast('تم نسخ الآية والعمل'));
+    copyW.onclick = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(`${todayAyah.ayah} (${todayAyah.ref})\n${todayAyah.action}`).then(() => showToast('تم نسخ الآية والعمل')) : showToast('النسخ غير مدعوم'));
 
     // Senior Mode & Work Mode quick switches
     const modesCard = el('section', '', 'card compact', main);
@@ -233,7 +233,7 @@
       wa.onclick = () => shareOnWhatsApp(`${item.text}\n(${item.source})`);
       const cp = el('button', 'نسخ', 'btn secondary sm', row);
       cp.type = 'button';
-      cp.onclick = () => navigator.clipboard?.writeText(item.text).then(() => showToast('تم النسخ'));
+      cp.onclick = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(item.text).then(() => showToast('تم النسخ')) : showToast('النسخ غير مدعوم'));
     }
   }
 
@@ -253,7 +253,7 @@
       wa.onclick = () => shareOnWhatsApp(`${d.title}:\n${d.text}`);
       const cp = el('button', 'نسخ', 'btn secondary sm', row);
       cp.type = 'button';
-      cp.onclick = () => navigator.clipboard?.writeText(d.text).then(() => showToast('تم النسخ'));
+      cp.onclick = () => (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(d.text).then(() => showToast('تم النسخ')) : showToast('النسخ غير مدعوم'));
     }
   }
 
@@ -483,7 +483,7 @@
     au.className = 'w-full mt-12 hidden';
     c.append(au);
     f.onchange = () => {
-      const file = f.files?.[0];
+      const file = f.files && f.files[0];
       if (!file) return;
       au.src = URL.createObjectURL(file);
       au.classList.remove('hidden');
