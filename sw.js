@@ -1,4 +1,4 @@
-const CACHE = 'rafiq-v6';
+const CACHE = 'rafiq-v7';
 const APP_SHELL = [
   './',
   'index.html',

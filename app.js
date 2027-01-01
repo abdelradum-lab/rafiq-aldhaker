@@ -1575,7 +1575,7 @@
     if (isNative && LocalNotificationsPlugin && typeof LocalNotificationsPlugin.changeExactNotificationSetting === 'function') {
       const exactBtn = el('button', 'فتح إذن المنبهات الدقيقة في أندرويد', 'btn secondary sm mt-8 w-full', notifCard);
       exactBtn.type = 'button';
-      exactBtn.onclick = () => LocalNotificationsPlugin.changeExactNotificationSetting().catch(() => {});
+      exactBtn.onclick = () => { try { const p = LocalNotificationsPlugin.changeExactNotificationSetting(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (_e) {} };
     }
 
     // Islamic Wallpaper Selector for Adhan
@@ -1650,11 +1650,16 @@
   }, 10000);
 
   if (isNative && LocalNotificationsPlugin && typeof LocalNotificationsPlugin.addListener === 'function') {
-    LocalNotificationsPlugin.addListener('localNotificationReceived', n => {
-      if (window.RafiqFeatures && n && n.title) {
-        window.RafiqFeatures.showAdhanOverlay(n.title, new Date().toTimeString().slice(0, 5));
+    try {
+      const listenerRet = LocalNotificationsPlugin.addListener('localNotificationReceived', n => {
+        if (window.RafiqFeatures && n && n.title) {
+          window.RafiqFeatures.showAdhanOverlay(n.title, new Date().toTimeString().slice(0, 5));
+        }
+      });
+      if (listenerRet && typeof listenerRet.catch === 'function') {
+        listenerRet.catch(() => {});
       }
-    }).catch(() => {});
+    } catch (_e) {}
   }
 
   // --- QIBLA VIEW ---

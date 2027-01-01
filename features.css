@@ -215,3 +215,15 @@
 .bottom-nav-inner {
   grid-template-columns: repeat(6, 1fr);
 }
+
+/* Prevent header overflow on narrow 360px phones */
+@media (max-width: 400px) {
+  .app-header { padding-inline: 10px; }
+  .header-inner { gap: 6px; }
+  .brand { gap: 7px; min-width: 0; }
+  .brand-mark { width: 32px; height: 32px; }
+  .brand-title { font-size: 16px; }
+  .brand-sub { font-size: 9.5px; }
+  .status-pill { display: none; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+}
