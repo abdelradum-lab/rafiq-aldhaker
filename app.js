@@ -746,6 +746,7 @@
   }
 
   function renderSurahElements(surah, container) {
+    if (container && container.classList) container.classList.add('quran-parchment');
     el('div', surah.name, 'surah-title', container);
     el('div', surah.ayahs.map(a => `${a.t} ۝${a.n}`).join(' '), 'q', container);
   }
@@ -867,8 +868,10 @@
     const pct = summary.totalItems ? summary.doneItems / summary.totalItems : 0;
     const nextP = times ? getNextPrayerKey(times) : null;
 
-    // Hero Card
+    // Hero Card with real photographic background
+    const heroWp = window.RafiqFeatures ? window.RafiqFeatures.getSelectedWallpaper(nextP ? nextP.key : undefined) : null;
     const hero = el('section', '', 'hero-card');
+    if (heroWp) hero.style.setProperty('--hero-photo', `url("${heroWp.image}")`);
     hero.append(createIslamicStarPattern());
 
     const heroTop = el('div', '', 'hero-top', hero);
@@ -943,7 +946,7 @@
     globalStatsListeners.add(onStatsUpdate);
     cleanupFn = () => globalStatsListeners.delete(onStatsUpdate);
 
-    // Quick Navigation Icon Hub
+    // Quick Navigation Icon Hub (3D tactile photographic icons)
     const head1 = el('div', '', 'section-heading');
     const h2a = el('h2', '', '', head1);
     h2a.append(svgIcon('sparkles', 'icon-svg sm'), document.createTextNode('أقسام التطبيق'));
@@ -952,16 +955,38 @@
     allStatsBtn.onclick = () => openTab('الإحصائيات');
 
     const grid = el('section', '', 'hub-grid');
-    const addTile = (title, sub, iconName, tone, targetTab) => {
+    const addTile = (title, sub, iconName, tone, targetTab, img3dSrc, customClick) => {
       const tile = el('button', '', 'hub-tile', grid);
       tile.type = 'button';
       const iw = el('div', '', `hub-icon-wrap ${tone}`, tile);
-      iw.append(svgIcon(iconName, 'icon-svg lg'));
+      if (img3dSrc) {
+        const im = document.createElement('img');
+        im.src = img3dSrc;
+        im.alt = title;
+        im.className = 'icon3d-img';
+        iw.append(im);
+      } else {
+        iw.append(svgIcon(iconName, 'icon-svg lg'));
+      }
       el('span', title, 'hub-title', tile);
       const subNode = el('span', sub, 'hub-sub', tile);
-      tile.onclick = () => openTab(targetTab);
+      tile.onclick = customClick || (() => openTab(targetTab));
       return subNode;
     };
+
+    addTile('القرآن الكريم', '114 سورة أوفلاين', 'book', 'tone-gold', 'القرآن', 'assets/icon-quran.webp');
+    addTile('السبحة الخرز 3D', `${formatNumber(getSebhaState().totalCount)} تسبيحة`, 'beads', 'tone-green', 'السبحة');
+    addTile('مواقيت الصلاة', nextP ? `${PRAYER_NAMES[nextP.key]} ${fmt12(times[nextP.key])}` : 'حسب موقعك', 'clock', 'tone-teal', 'الصلاة');
+    addTile('اتجاه القبلة', 'بوصلة ذكية', 'compass', 'tone-moon', 'القبلة');
+
+    if (window.RafiqFeatures) {
+      addTile('التقويم الهجري', 'هجري ومناسبات', 'clock', 'tone-sun', 'زاد', null, () => window.RafiqFeatures.renderCalendarView(main, window.RafiqAPI));
+      addTile('أسماء الله الحسنى', 'لفظ الجلالة والـ 99', 'sparkles', 'tone-gold', 'زاد', null, () => window.RafiqFeatures.renderAsmaView(main, window.RafiqAPI));
+      addTile('المتعقب اليومي', 'صلوات • أذكار', 'check', 'tone-green', 'زاد', null, () => window.RafiqFeatures.renderTrackerView(main, window.RafiqAPI));
+      addTile('الأحاديث الموثقة', 'صحيحة بمصادرها', 'book', 'tone-teal', 'زاد', null, () => window.RafiqFeatures.renderHadithView(main, window.RafiqAPI));
+      addTile('المساجد القريبة', 'بالقرب منك GPS', 'mosque', 'tone-moon', 'زاد', null, () => window.RafiqFeatures.renderMosquesView(main, window.RafiqAPI));
+      addTile('تفسير الأحلام', 'رموز تراثية عامة', 'moon', 'tone-slate', 'زاد', null, () => window.RafiqFeatures.renderDreamsView(main, window.RafiqAPI));
+    }
 
     for (const k of ADHKAR_KEYS) {
       const meta = ADHKAR_META[k] || { icon: 'sparkles', tone: 'tone-green' };
@@ -969,11 +994,7 @@
       addTile(k, `${st.doneItems}/${st.totalItems} ذكر`, meta.icon, meta.tone, k);
     }
 
-    addTile('القرآن الكريم', '114 سورة أوفلاين', 'book', 'tone-gold', 'القرآن');
-    addTile('السبحة الإلكترونية', `${formatNumber(getSebhaState().totalCount)} تسبيحة`, 'beads', 'tone-green', 'السبحة');
-    addTile('مواقيت الصلاة', nextP ? `${PRAYER_NAMES[nextP.key]} ${fmt12(times[nextP.key])}` : 'حسب موقعك', 'clock', 'tone-teal', 'الصلاة');
-    addTile('زاد الذاكر', 'ورد • زكاة • قضاء', 'sparkles', 'tone-gold', 'زاد');
-    addTile('اتجاه القبلة', 'بوصلة ذكية', 'compass', 'tone-moon', 'القبلة');
+    addTile('زاد الذاكر', 'كل الأدوات الإضافية', 'sparkles', 'tone-gold', 'زاد');
     statsTileSub = addTile('الإحصائيات', isPrivacyMode() ? 'وضع الخصوصية' : `${formatNumber(globalStatsCache.users)} مستخدم`, 'chart', 'tone-sun', 'الإحصائيات');
     addTile('الحماية والأمان', 'بدون إعلانات', 'shield', 'tone-slate', 'الإحصائيات');
   }
@@ -1578,41 +1599,72 @@
       exactBtn.onclick = () => { try { const p = LocalNotificationsPlugin.changeExactNotificationSetting(); if (p && typeof p.catch === 'function') p.catch(() => {}); } catch (_e) {} };
     }
 
-    // Islamic Wallpaper Selector for Adhan
-    if (typeof ADHAN_WALLPAPERS !== 'undefined') {
+    // Real Photographic Wallpaper Selector for Adhan & App Background
+    if (typeof PHOTO_WALLPAPERS !== 'undefined') {
       const wpCard = el('div', '', 'card compact');
-      el('div', 'خلفيات إسلامية تشتغل مع الأذان', 'fw-800', wpCard);
+      el('div', 'خلفيات فوتوغرافية حقيقية تشتغل مع الأذان', 'fw-800', wpCard);
       const wpGrid = el('div', '', 'wp-grid', wpCard);
-      let activeWp = STORAGE.get('adhan_wallpaper', 'emerald');
+      let activeWp = STORAGE.get('adhan_wallpaper', 'auto');
       const wpButtons = [];
-      for (const wp of ADHAN_WALLPAPERS) {
-        const b = el('button', wp.name, `wp-choice ${wp.cls}${wp.id === activeWp ? ' active' : ''}`, wpGrid);
+      const autoBtn = el('button', 'تلقائي حسب الفرض (فجر • ظهر • مغرب • عشاء)', `btn sm w-full mt-8 ${activeWp === 'auto' ? 'primary' : 'secondary'}`, wpCard);
+      autoBtn.type = 'button';
+      autoBtn.onclick = () => {
+        activeWp = 'auto';
+        STORAGE.set('adhan_wallpaper', 'auto');
+        wpButtons.forEach(({ btn }) => btn.classList.remove('active'));
+        autoBtn.className = 'btn sm w-full mt-8 primary';
+        if (window.RafiqFeatures && window.RafiqFeatures.applyAmbientBackground) window.RafiqFeatures.applyAmbientBackground();
+        showToast('تم تفعيل تغيير الخلفية تلقائياً مع كل فرض');
+      };
+      for (const wp of PHOTO_WALLPAPERS) {
+        const b = el('button', '', `wp-choice wp-${wp.id}${wp.id === activeWp ? ' active' : ''}`, wpGrid);
         b.type = 'button';
+        b.style.backgroundImage = `url("${wp.image}")`;
+        el('span', wp.name, '', b);
         b.onclick = () => {
           activeWp = wp.id;
           STORAGE.set('adhan_wallpaper', wp.id);
+          autoBtn.className = 'btn sm w-full mt-8 secondary';
           wpButtons.forEach(({ id, btn }) => btn.classList.toggle('active', id === activeWp));
+          if (window.RafiqFeatures && window.RafiqFeatures.applyAmbientBackground) window.RafiqFeatures.applyAmbientBackground();
           showToast(`تم اختيار خلفية: ${wp.name}`);
         };
         wpButtons.push({ id: wp.id, btn: b });
       }
-      const previewWpBtn = el('button', 'معاينة الأذان بالخلفية الإسلامية الآن', 'btn primary sm mt-12 w-full', wpCard);
+      const previewWpBtn = el('button', 'معاينة الأذان بالخلفية الفوتوغرافية المتحركة', 'btn primary sm mt-12 w-full', wpCard);
       previewWpBtn.type = 'button';
       previewWpBtn.onclick = () => {
         if (!customAdhanAudio) customAdhanAudio = new Audio('adhan.mp3');
         player.pause();
         customAdhanAudio.currentTime = 0;
         customAdhanAudio.play().catch(() => {});
-        if (window.RafiqFeatures) window.RafiqFeatures.showAdhanOverlay('معاينة أذان الفجر', '05:12');
+        const nextK = times ? (getNextPrayerKey(times)?.key || 'Fajr') : 'Fajr';
+        if (window.RafiqFeatures) window.RafiqFeatures.showAdhanOverlay(`أذان ${PRAYER_NAMES[nextK] || 'الفجر'}`, times ? cleanTime(times[nextK]) : '05:12', customAdhanAudio, nextK);
       };
     }
+
+    // Pre-prayer reminder selector (alert before Adhan)
+    const preCard = el('div', '', 'card compact');
+    el('div', 'تنبيه باقتراب موعد الصلاة', 'fw-800', preCard);
+    const preSel = el('select', '', 'w-full mt-8', preCard);
+    [
+      [0, 'بدون تنبيه مسبق'],
+      [10, 'تنبيه قبل الأذان بـ 10 دقائق'],
+      [15, 'تنبيه قبل الأذان بـ 15 دقيقة'],
+      [30, 'تنبيه قبل الأذان بـ 30 دقيقة']
+    ].forEach(([val, label]) => preSel.add(new Option(label, String(val))));
+    preSel.value = String(safeInt(STORAGE.get('pre_prayer_alert_min', 15)));
+    preSel.onchange = () => {
+      STORAGE.set('pre_prayer_alert_min', Number(preSel.value) || 0);
+      showToast(Number(preSel.value) ? `تم ضبط تنبيه قبل الصلاة بـ ${preSel.value} دقيقة` : 'تم إيقاف التنبيه المسبق');
+    };
 
     const qiblaBtn = el('button', '', 'btn secondary sm mt-8 w-full', notifCard);
     qiblaBtn.type = 'button';
     qiblaBtn.append(svgIcon('compass', 'icon-svg sm'), document.createTextNode('فتح بوصلة القبلة'));
     qiblaBtn.onclick = () => openTab('القبلة');
 
-    el('div', 'اختيار صوت مؤذن مخصص للتشغيل داخل التطبيق (اختياري):', 'muted mt-12', notifCard);
+    el('div', 'أصوات المؤذن (اختر ملف أذان مخصص من جهازك للشيخ المفضل):', 'muted mt-12', notifCard);
     const f = el('input', '', 'file-input', notifCard);
     f.type = 'file';
     f.accept = 'audio/*';
@@ -1621,7 +1673,7 @@
       if (!file) return;
       customAdhanAudio = new Audio(URL.createObjectURL(file));
       customAdhanAudio.play().then(() => customAdhanAudio.pause()).catch(() => {});
-      showToast('تم اختيار صوت المؤذن المخصص');
+      showToast('تم اختيار صوت المؤذن المخصص ✓');
     };
 
     if (isNative && enabled && days && days.length) {
@@ -1631,10 +1683,28 @@
     }
   }
 
-  // Foreground safeguard for Adhan + Islamic wallpaper overlay
+  // Foreground safeguard for Adhan + animated photographic wallpaper + pre-prayer alert
+  let lastPreAlertKey = '';
   setInterval(() => {
     if (!times) return;
-    const nowStr = new Date().toTimeString().slice(0, 5);
+    const now = new Date();
+    const nowStr = now.toTimeString().slice(0, 5);
+    const preMin = safeInt(STORAGE.get('pre_prayer_alert_min', 15));
+    if (preMin > 0) {
+      const targetMs = now.getTime() + preMin * 60000;
+      const tDate = new Date(targetMs);
+      const tStr = tDate.toTimeString().slice(0, 5);
+      const upcoming = PRAYER_KEYS.find(k => cleanTime(times[k]) === tStr);
+      const alertKey = `${todayKey()}_${upcoming}_${tStr}`;
+      if (upcoming && lastPreAlertKey !== alertKey) {
+        lastPreAlertKey = alertKey;
+        if (window.RafiqFeatures && window.RafiqFeatures.playPrePrayerChime) {
+          window.RafiqFeatures.playPrePrayerChime();
+        }
+        showToast(`اقترب موعد صلاة ${PRAYER_NAMES[upcoming]} بعد ${preMin} دقيقة`);
+      }
+    }
+
     if (nowStr === lastForegroundAdhan) return;
     const hit = PRAYER_KEYS.find(k => cleanTime(times[k]) === nowStr);
     if (hit) {
@@ -1644,7 +1714,7 @@
       customAdhanAudio.currentTime = 0;
       customAdhanAudio.play().catch(() => {});
       if (window.RafiqFeatures) {
-        window.RafiqFeatures.showAdhanOverlay(`أذان ${PRAYER_NAMES[hit]}`, cleanTime(times[hit]));
+        window.RafiqFeatures.showAdhanOverlay(`أذان ${PRAYER_NAMES[hit]}`, cleanTime(times[hit]), customAdhanAudio, hit);
       }
     }
   }, 10000);
@@ -1754,14 +1824,37 @@
     el('span', 'الذكر الحالي', 'badge gold', stage);
     const activeNameEl = el('div', activeItem.name, 'sebha-active-dhikr', stage);
 
-    const ringWrap = el('div', '', 'sebha-ring-wrap', stage);
-    const ringPct = currentTarget > 0 ? Math.min(1, state.currentCount / currentTarget) : 0;
-    const ring = createProgressRing(246, 10, ringPct, 'sebha-ring-fg');
-    ringWrap.append(ring.svg);
+    const beadStage = el('div', '', 'sebha-beads-stage', stage);
+    el('div', '', 'sebha-thread-ring', beadStage);
+    const beadRotor = el('div', '', 'sebha-beads-rotor', beadStage);
+    const BEAD_TOTAL = 33;
+    const BEAD_RADIUS = 117;
+    const beadNodes = [];
+    for (let i = 0; i < BEAD_TOTAL; i++) {
+      const ang = (i / BEAD_TOTAL) * Math.PI * 2 - Math.PI / 2;
+      const bx = 140 + Math.cos(ang) * BEAD_RADIUS;
+      const by = 140 + Math.sin(ang) * BEAD_RADIUS;
+      const b = document.createElement('span');
+      b.className = 'sebha-bead' + (i % 11 === 0 ? ' marker' : '');
+      b.style.left = `${bx}px`;
+      b.style.top = `${by}px`;
+      beadRotor.append(b);
+      beadNodes.push(b);
+    }
+    el('div', '', 'sebha-tassel', beadStage);
 
-    const tapBtn = el('button', '', 'sebha-btn', ringWrap);
+    const ringPct = currentTarget > 0 ? Math.min(1, state.currentCount / currentTarget) : 0;
+    const ring = createProgressRing(194, 6, ringPct, 'sebha-ring-fg');
+    ring.svg.style.width = '194px';
+    ring.svg.style.height = '194px';
+    ring.svg.style.left = '43px';
+    ring.svg.style.top = '43px';
+    ring.svg.style.zIndex = '2';
+    beadStage.append(ring.svg);
+
+    const tapBtn = el('button', '', 'sebha-btn', beadStage);
     tapBtn.type = 'button';
-    tapBtn.setAttribute('aria-label', 'عدّاد التسبيح');
+    tapBtn.setAttribute('aria-label', 'عدّاد السبحة الخرز');
     const countNumEl = el('span', String(state.currentCount), 'sebha-count', tapBtn);
     const targetSubEl = el('span', '', 'sebha-target-sub', tapBtn);
 
@@ -1846,6 +1939,12 @@
       const pct = currentTarget > 0 ? Math.min(1, state.currentCount / currentTarget) : ((state.currentCount % 33) / 33);
       ring.fg.setAttribute('stroke-dashoffset', String(ring.circumference * (1 - pct)));
       ring.fg.classList.toggle('complete', currentTarget > 0 && state.currentCount >= currentTarget);
+      if (beadRotor && beadNodes) {
+        const deg = -state.currentCount * (360 / BEAD_TOTAL);
+        beadRotor.style.transform = `rotate(${deg}deg)`;
+        const litCount = state.currentCount % BEAD_TOTAL;
+        beadNodes.forEach((bn, i) => bn.classList.toggle('lit', i === litCount && state.currentCount > 0));
+      }
 
       cyclesValEl.textContent = formatNumber(safeInt(state.perDhikrCycles[activeItem.id], 0));
       dhikrTotalValEl.textContent = formatNumber(safeInt(state.perDhikr[activeItem.id], 0));
@@ -1913,6 +2012,9 @@
       state.totalCount += 1;
       state.perDhikr[activeItem.id] = safeInt(state.perDhikr[activeItem.id], 0) + 1;
       incrementPersonalTasbih(1);
+      if (STORAGE.get('sebha_sound', true) && window.RafiqFeatures && window.RafiqFeatures.playBeadClick) {
+        window.RafiqFeatures.playBeadClick();
+      }
 
       let completedRound = false;
       if (currentTarget > 0 && state.currentCount >= currentTarget) {
@@ -2242,6 +2344,7 @@
   }
 
   // Boot safely (never leave a blank white screen)
+  try { if (window.RafiqFeatures && window.RafiqFeatures.applyAmbientBackground) window.RafiqFeatures.applyAmbientBackground(); } catch (_e) {}
   try { recordDailySession(); } catch (_e) {}
   try { loadQuran().catch(function () {}); } catch (_e) {}
   try { syncGlobalStats({ countVisit: true }); } catch (_e) {}

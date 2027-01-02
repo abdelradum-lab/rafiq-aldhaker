@@ -6,15 +6,15 @@
   <meta name="description" content="رفيق الذاكر — تطبيق إسلامي مجاني بدون إعلانات يجمع القرآن الكريم أوفلاين، تلاوات المنشاوي وماهر المعيقلي وياسر الدوسري بتشغيل تلقائي، الأذكار، السبحة، مواقيت الصلاة (12 ساعة) وخلفيات الأذان، وزاد الذاكر.">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://localhost capacitor://localhost data: blob:; script-src 'self' https://localhost capacitor://localhost; style-src 'self' 'unsafe-inline' https://localhost capacitor://localhost; img-src 'self' data: blob: https://localhost capacitor://localhost; font-src 'self' data: https://localhost capacitor://localhost; media-src 'self' blob: https://*.mp3quran.net https://cdn.mp3quran.net; connect-src 'self' https://localhost capacitor://localhost https://api.alquran.cloud https://api.aladhan.com https://mp3quran.net https://*.mp3quran.net https://abacus.jasoncameron.dev; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://localhost capacitor://localhost data: blob:; script-src 'self' https://localhost capacitor://localhost; style-src 'self' 'unsafe-inline' https://localhost capacitor://localhost; img-src 'self' data: blob: https://localhost capacitor://localhost; font-src 'self' data: https://localhost capacitor://localhost; media-src 'self' blob: https://*.mp3quran.net https://cdn.mp3quran.net; connect-src 'self' https://localhost capacitor://localhost https://api.alquran.cloud https://api.aladhan.com https://mp3quran.net https://*.mp3quran.net https://abacus.jasoncameron.dev https://overpass-api.de; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>رفيق الذاكر — تطبيق إسلامي متكامل</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/webp" href="assets/app-icon-3d.webp">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="رفيق الذاكر">
-  <meta name="theme-color" content="#0f3d34">
+  <meta name="theme-color" content="#0b1f1b">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="features.css">
 </head>
@@ -22,7 +22,7 @@
   <header class="app-header">
     <div class="header-inner">
       <button id="brandHomeBtn" class="brand" type="button" aria-label="العودة إلى الرئيسية">
-        <img src="icon.svg" alt="شعار رفيق الذاكر" class="brand-mark">
+        <img src="assets/app-icon-3d.webp" alt="شعار رفيق الذاكر" class="brand-mark">
         <span class="brand-text">
           <h1 class="brand-title">رفيق الذاكر</h1>
           <span class="brand-sub">قرآن • أذكار • سبحة • صلاة</span>
@@ -72,6 +72,7 @@
   <script src="boot-guard.js"></script>
   <script src="data.js"></script>
   <script src="data-extra.js"></script>
+  <script src="data-islamic.js"></script>
   <script src="features.js"></script>
   <script src="app.js"></script>
 </body>
