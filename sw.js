@@ -1,4 +1,4 @@
-const CACHE = 'rafiq-v7';
+const CACHE = 'rafiq-v8';
 const APP_SHELL = [
   './',
   'index.html',
@@ -8,6 +8,7 @@ const APP_SHELL = [
   'app.js',
   'data.js',
   'data-extra.js',
+  'data-islamic.js',
   'features.js',
   'manifest.json',
   'privacy-policy.html'
@@ -15,6 +16,18 @@ const APP_SHELL = [
 const STATIC_ASSETS = [
   'icon.svg',
   'apple-touch-icon.png',
+  'assets/app-icon-3d.webp',
+  'assets/icon-192.png',
+  'assets/icon-quran.webp',
+  'assets/bg-makkah.webp',
+  'assets/bg-madinah.webp',
+  'assets/bg-aqsa.webp',
+  'assets/bg-lanterns.webp',
+  'assets/tile-kaaba.webp',
+  'assets/tile-madinah.webp',
+  'assets/tile-aqsa.webp',
+  'assets/tile-lanterns.webp',
+  'assets/tile-emerald.webp',
   'amiri-quran.ttf',
   'quran-uthmani.json'
 ];

@@ -1,151 +1,752 @@
-/* Rafiq Aldhaker v3.0 — Wallpapers, Adhan Overlay, Senior Mode, Audio Controls & Widget Preview */
+/* Rafiq Aldhaker v4.0 — Real Photographic Backdrops, Glassmorphism, 3D Icons,
+   Animated Adhan Overlay, 3D Beaded Sebha, Calendar, Names, Hadith, Mosques & Dreams */
 
-/* Senior Mode: Large clear typography and oversized tap targets */
-[data-senior="true"] body {
-  font-size: 19px;
-}
-[data-senior="true"] .dhikr-text,
-[data-senior="true"] .q {
-  font-size: 28px !important;
-  line-height: 2.35 !important;
-}
-[data-senior="true"] .count-btn,
-[data-senior="true"] .btn {
-  font-size: 18px !important;
-  padding: 14px 18px !important;
-}
-[data-senior="true"] .sebha-btn {
-  width: 236px;
-  height: 236px;
-}
-[data-senior="true"] .sebha-count {
-  font-size: 68px;
+/* Global Photographic Ambient Background (zero flat solid backgrounds!) */
+body {
+  background-color: #0b1916;
+  background-image:
+    linear-gradient(180deg, rgba(6, 19, 16, 0.72) 0%, rgba(8, 26, 22, 0.78) 55%, rgba(5, 14, 12, 0.88) 100%),
+    url("assets/bg-makkah.webp");
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  color: #f3efe2;
 }
 
-/* Islamic Wallpaper Themes */
-.wp-emerald {
-  background: radial-gradient(circle at 80% 18%, rgba(244, 227, 178, 0.22), transparent 40%),
-              linear-gradient(155deg, #07221d 0%, #0f3d34 48%, #1c6b59 100%);
-  color: #fff8e6;
+body[data-bg-wp="madinah"] {
+  background-image:
+    linear-gradient(180deg, rgba(10, 22, 32, 0.64) 0%, rgba(12, 28, 34, 0.76) 55%, rgba(7, 17, 22, 0.88) 100%),
+    url("assets/bg-madinah.webp");
 }
-.wp-madinah {
-  background: radial-gradient(circle at 50% 12%, rgba(255, 225, 148, 0.34), transparent 45%),
-              linear-gradient(160deg, #1b2838 0%, #244a4c 52%, #7c6230 100%);
-  color: #fff8e6;
+body[data-bg-wp="aqsa"] {
+  background-image:
+    linear-gradient(180deg, rgba(24, 16, 10, 0.62) 0%, rgba(20, 14, 10, 0.76) 55%, rgba(12, 9, 7, 0.88) 100%),
+    url("assets/bg-aqsa.webp");
 }
-.wp-andalus {
-  background: radial-gradient(circle at 20% 25%, rgba(212, 173, 90, 0.24), transparent 42%),
-              linear-gradient(150deg, #1b1e2b 0%, #1d3c45 55%, #11302a 100%);
-  color: #fff8e6;
-}
-.wp-noor {
-  background: radial-gradient(circle at 50% 22%, rgba(255, 244, 204, 0.3), transparent 48%),
-              linear-gradient(165deg, #0c2f29 0%, #175c4f 60%, #2a7866 100%);
-  color: #fff8e6;
+body[data-bg-wp="lanterns"] {
+  background-image:
+    linear-gradient(180deg, rgba(16, 14, 10, 0.64) 0%, rgba(16, 13, 9, 0.78) 55%, rgba(9, 8, 6, 0.90) 100%),
+    url("assets/bg-lanterns.webp");
 }
 
+/* Realistic Texture Themes */
+[data-texture="marble"] body {
+  background-image:
+    linear-gradient(180deg, rgba(246, 243, 234, 0.78) 0%, rgba(238, 234, 222, 0.84) 100%),
+    url("assets/bg-madinah.webp");
+  color: #162923;
+}
+[data-texture="marble"] .card,
+[data-texture="marble"] .kpi-card,
+[data-texture="marble"] .hub-tile,
+[data-texture="marble"] .surah-btn,
+[data-texture="marble"] .bottom-nav {
+  background: rgba(255, 252, 245, 0.78);
+  color: #162923;
+  border-color: rgba(180, 142, 66, 0.34);
+}
+[data-texture="marble"] .muted,
+[data-texture="marble"] .kpi-lbl,
+[data-texture="marble"] .hub-sub {
+  color: #465b53;
+}
+[data-texture="marble"] .section-heading h2,
+[data-texture="marble"] .card-title,
+[data-texture="marble"] .dhikr-text,
+[data-texture="marble"] .kpi-val {
+  color: #102a23;
+}
+
+[data-texture="andalus"] body {
+  background-image:
+    linear-gradient(180deg, rgba(26, 17, 10, 0.68) 0%, rgba(18, 12, 8, 0.84) 100%),
+    url("assets/bg-lanterns.webp");
+}
+
+/* Glassmorphic Header & Bottom Nav */
+.app-header {
+  background: linear-gradient(135deg, rgba(8, 30, 25, 0.74) 0%, rgba(16, 48, 40, 0.62) 100%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid rgba(244, 227, 178, 0.24);
+}
+
+.brand-mark {
+  border-radius: 12px;
+  border: 1px solid rgba(244, 227, 178, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  object-fit: cover;
+}
+
+.bottom-nav {
+  background: rgba(8, 25, 21, 0.78);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border-top: 1px solid rgba(244, 227, 178, 0.22);
+}
+
+.bottom-nav-inner {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.nav-item {
+  color: rgba(243, 239, 226, 0.76);
+}
+.nav-item.active {
+  color: #f7e3a8;
+  background: rgba(212, 172, 84, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 196, 0.28);
+}
+
+/* Glassmorphic Cards & Controls */
+.card,
+.kpi-card,
+.hub-tile,
+.surah-btn {
+  background: linear-gradient(155deg, rgba(16, 42, 36, 0.66) 0%, rgba(10, 26, 22, 0.74) 100%);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  border: 1px solid rgba(244, 227, 178, 0.22);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 244, 208, 0.14);
+  color: #f7f3e8;
+}
+
+.card.done {
+  background: linear-gradient(155deg, rgba(18, 72, 52, 0.62) 0%, rgba(10, 42, 32, 0.72) 100%);
+  border-color: rgba(94, 212, 160, 0.38);
+}
+
+.card-title,
+.dhikr-text,
+.kpi-val,
+.section-heading h2,
+.surah-btn-name {
+  color: #fff9ec;
+}
+.muted,
+.kpi-lbl,
+.surah-btn-meta {
+  color: rgba(232, 226, 206, 0.78);
+}
+.dhikr-summary {
+  background: linear-gradient(145deg, rgba(18, 52, 43, 0.72) 0%, rgba(10, 30, 26, 0.80) 100%);
+}
+.hub-sub {
+  background: rgba(244, 227, 178, 0.14);
+  color: #f1dca1;
+  border: 1px solid rgba(244, 227, 178, 0.18);
+}
+
+select,
+input[type="text"],
+input[type="number"],
+input[type="search"],
+input[type="file"],
+.chip,
+.preset-pill {
+  background: rgba(12, 30, 26, 0.72);
+  color: #fff8e6;
+  border-color: rgba(244, 227, 178, 0.28);
+}
+select option {
+  color: #102420;
+  background: #f8f5ec;
+}
+.chip.active,
+.preset-pill.active {
+  background: linear-gradient(135deg, #c89d47 0%, #e7c979 100%);
+  color: #0b241e;
+  border-color: rgba(255, 240, 196, 0.6);
+}
+.btn.secondary {
+  background: rgba(244, 227, 178, 0.13);
+  color: #f7e3a8;
+  border-color: rgba(244, 227, 178, 0.30);
+}
+.badge {
+  background: rgba(244, 227, 178, 0.14);
+  color: #f7e3a8;
+  border: 1px solid rgba(244, 227, 178, 0.18);
+}
+.badge.gold {
+  background: rgba(212, 168, 74, 0.24);
+  color: #ffeaad;
+}
+.badge.ok {
+  background: rgba(46, 184, 126, 0.22);
+  color: #82f0be;
+}
+.badge.warn {
+  background: rgba(226, 160, 62, 0.24);
+  color: #ffd58d;
+}
+
+/* Photographic Hero Card with Animated Slow Zoom */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 22px 18px;
+  background-color: #0b2a24;
+  border: 1px solid rgba(244, 227, 178, 0.38);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 244, 208, 0.32);
+}
+
+.hero-card::before {
+  content: "";
+  position: absolute;
+  inset: -8%;
+  background-image: var(--hero-photo, url("assets/bg-makkah.webp"));
+  background-size: cover;
+  background-position: center;
+  animation: kenBurnsHero 22s ease-in-out infinite alternate;
+  z-index: 0;
+  filter: brightness(0.68) saturate(1.12);
+}
+.hero-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(6, 20, 18, 0.62) 0%, rgba(10, 32, 26, 0.40) 55%, rgba(6, 18, 16, 0.72) 100%);
+  z-index: 0;
+}
+.hero-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes kenBurnsHero {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.10) translate3d(-1.5%, -1%, 0); }
+}
+
+/* Realistic Tactile 3D Icons & Photo Medallions */
+.hub-tile {
+  perspective: 600px;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.hub-tile:hover {
+  transform: translateY(-4px) rotateX(4deg);
+  border-color: rgba(244, 227, 178, 0.5);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), 0 0 16px rgba(212, 172, 84, 0.16);
+}
+.hub-tile:active {
+  transform: scale(0.95) translateY(1px);
+}
+
+.icon3d-wrap,
+.hub-icon-wrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  box-shadow:
+    0 10px 20px rgba(0, 0, 0, 0.46),
+    inset 0 2px 3px rgba(255, 246, 214, 0.45),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(244, 227, 178, 0.45);
+  transform: translateZ(14px);
+}
+
+.icon3d-wrap::after,
+.hub-icon-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(0, 0, 0, 0.22) 100%);
+  pointer-events: none;
+}
+
+.icon3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hub-icon-wrap .icon-svg {
+  position: relative;
+  z-index: 2;
+  color: #fff3c7;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+  width: 28px;
+  height: 28px;
+}
+
+/* Photographic Backing per Tile Tone (no solid fills!) */
+.hub-icon-wrap.tone-sun { background-image: linear-gradient(rgba(120, 72, 16, 0.34), rgba(40, 22, 6, 0.56)), url("assets/tile-aqsa.webp"); }
+.hub-icon-wrap.tone-moon { background-image: linear-gradient(rgba(14, 34, 58, 0.38), rgba(6, 16, 30, 0.60)), url("assets/tile-kaaba.webp"); }
+.hub-icon-wrap.tone-green { background-image: linear-gradient(rgba(10, 52, 42, 0.36), rgba(6, 26, 22, 0.58)), url("assets/tile-emerald.webp"); }
+.hub-icon-wrap.tone-teal { background-image: linear-gradient(rgba(12, 52, 56, 0.36), rgba(6, 24, 28, 0.58)), url("assets/tile-madinah.webp"); }
+.hub-icon-wrap.tone-gold { background-image: linear-gradient(rgba(96, 66, 18, 0.30), rgba(34, 22, 8, 0.56)), url("assets/tile-lanterns.webp"); }
+.hub-icon-wrap.tone-slate { background-image: linear-gradient(rgba(20, 34, 34, 0.42), rgba(8, 16, 16, 0.65)), url("assets/tile-kaaba.webp"); }
+
+/* Photographic Wallpaper Choice Cards */
 .wp-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
   margin-top: 10px;
 }
 
 .wp-choice {
-  border-radius: 14px;
-  padding: 14px 10px;
-  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+  min-height: 92px;
+  border-radius: 16px;
+  padding: 12px 10px;
+  border: 2px solid rgba(244, 227, 178, 0.25);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
   font-size: 12.5px;
   font-weight: 800;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.12s ease, border-color 0.15s ease;
+  color: #fff9ec;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.wp-choice::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 22%, rgba(0, 0, 0, 0.72) 100%);
+}
+.wp-choice span {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 .wp-choice.active {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-soft);
+  border-color: #f4d37d;
+  box-shadow: 0 0 0 3px rgba(244, 211, 125, 0.34), 0 12px 26px rgba(0, 0, 0, 0.45);
 }
+.wp-makkah, .wp-emerald { background-image: url("assets/bg-makkah.webp"); }
+.wp-madinah { background-image: url("assets/bg-madinah.webp"); }
+.wp-aqsa, .wp-andalus { background-image: url("assets/bg-aqsa.webp"); }
+.wp-lanterns, .wp-noor { background-image: url("assets/bg-lanterns.webp"); }
 
-/* Full-screen Adhan Wallpaper Overlay */
+/* Full-screen Animated Photographic Adhan Overlay */
 .adhan-overlay {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 140;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 20px;
+  padding: 24px 18px;
   text-align: center;
-  animation: viewFade 0.25s ease;
+  overflow: hidden;
+  background: #050f0d;
+  animation: viewFade 0.35s ease;
+}
+
+.adhan-bg-img {
+  position: absolute;
+  inset: -6%;
+  background-size: cover;
+  background-position: center;
+  animation: kenBurnsAdhan 26s ease-in-out infinite alternate;
+  filter: brightness(0.76) saturate(1.16);
+}
+
+.adhan-bg-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(244, 211, 125, 0.14), rgba(5, 14, 14, 0.68) 72%);
+}
+
+.adhan-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 18% 24%, rgba(255, 232, 168, 0.8), transparent),
+    radial-gradient(2px 2px at 76% 18%, rgba(255, 238, 190, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 42% 62%, rgba(255, 224, 148, 0.7), transparent),
+    radial-gradient(2px 2px at 84% 72%, rgba(255, 235, 178, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 28% 82%, rgba(255, 235, 178, 0.6), transparent);
+  animation: floatLight 8s ease-in-out infinite alternate;
+}
+
+@keyframes kenBurnsAdhan {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.14) translate3d(1.5%, -1.5%, 0); }
+}
+
+@keyframes floatLight {
+  0% { opacity: 0.45; transform: translateY(6px); }
+  100% { opacity: 0.95; transform: translateY(-10px); }
 }
 
 .adhan-overlay-inner {
+  position: relative;
+  z-index: 2;
   max-width: 420px;
   width: 100%;
-  background: rgba(7, 26, 22, 0.35);
-  border: 1px solid rgba(244, 227, 178, 0.32);
-  border-radius: 28px;
-  padding: 36px 24px;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  background: rgba(8, 22, 20, 0.48);
+  border: 1px solid rgba(244, 227, 178, 0.42);
+  border-radius: 30px;
+  padding: 28px 22px;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.56);
 }
 
-.adhan-emblem {
-  font-size: 56px;
-  margin-bottom: 10px;
+.adhan-emblem-img {
+  width: 82px;
+  height: 82px;
+  border-radius: 22px;
+  object-fit: cover;
+  margin: 0 auto 12px;
+  display: block;
+  border: 2px solid rgba(244, 227, 178, 0.55);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 0 28px rgba(244, 211, 125, 0.25);
+}
+
+.adhan-wave {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  margin: 12px auto 14px;
+}
+.adhan-wave span {
+  width: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffeaad 0%, #c89d47 100%);
+  animation: waveBar 1.1s ease-in-out infinite alternate;
+}
+.adhan-wave span:nth-child(1) { height: 10px; animation-delay: 0.05s; }
+.adhan-wave span:nth-child(2) { height: 22px; animation-delay: 0.2s; }
+.adhan-wave span:nth-child(3) { height: 28px; animation-delay: 0.35s; }
+.adhan-wave span:nth-child(4) { height: 18px; animation-delay: 0.15s; }
+.adhan-wave span:nth-child(5) { height: 26px; animation-delay: 0.45s; }
+.adhan-wave span:nth-child(6) { height: 14px; animation-delay: 0.25s; }
+.adhan-wave span:nth-child(7) { height: 20px; animation-delay: 0.1s; }
+@keyframes waveBar {
+  from { transform: scaleY(0.35); opacity: 0.65; }
+  to { transform: scaleY(1); opacity: 1; }
 }
 
 .adhan-tag {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--gold);
-  letter-spacing: 0.02em;
-  margin-bottom: 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f7e3a8;
+  margin-bottom: 4px;
 }
-
 .adhan-prayer-title {
   margin: 0;
   font-size: 32px;
   font-weight: 800;
   color: #fff9ec;
 }
-
 .adhan-time-12 {
-  font-size: 40px;
+  font-size: 38px;
   font-weight: 800;
-  color: var(--gold);
-  margin: 14px 0 8px;
+  color: #f7e3a8;
+  margin: 8px 0 4px;
   font-variant-numeric: tabular-nums;
 }
-
 .adhan-wp-sub {
-  font-size: 12.5px;
-  color: rgba(255, 248, 230, 0.8);
-  margin-bottom: 24px;
+  font-size: 12px;
+  color: rgba(255, 248, 230, 0.85);
+  margin-bottom: 14px;
 }
-
-.adhan-stop-btn {
-  width: 100%;
-  padding: 14px 20px;
-  font-size: 16px;
-  font-weight: 800;
-  background: var(--gold);
-  color: #0b312a;
-  border: none;
+.adhan-dua-box {
+  background: rgba(244, 227, 178, 0.12);
+  border: 1px solid rgba(244, 227, 178, 0.32);
   border-radius: 16px;
+  padding: 12px 14px;
+  margin: 12px 0 16px;
+  font-family: "Amiri Quran", serif;
+  font-size: 18px;
+  line-height: 1.9;
+  color: #fff9ec;
+}
+.adhan-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.adhan-stop-btn {
+  padding: 13px 16px;
+  font-size: 14.5px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #f1d484 0%, #c89d47 100%);
+  color: #09201a;
+  border: none;
+  border-radius: 15px;
+}
+.adhan-min-btn {
+  padding: 13px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff8e6;
+  border: 1px solid rgba(244, 227, 178, 0.32);
+  border-radius: 15px;
 }
 
-/* Widget Preview Card */
-.widget-preview {
-  border: 1px solid rgba(244, 227, 178, 0.25);
-  padding: 18px;
+/* Realistic 3D Beaded Sebha Rosary (سبحة خرز 3D واقعية) */
+.sebha-beads-stage {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 10px auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  cursor: pointer;
 }
+.sebha-thread-ring {
+  position: absolute;
+  width: 234px;
+  height: 234px;
+  border-radius: 50%;
+  border: 2px dashed rgba(212, 172, 84, 0.45);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+}
+.sebha-beads-rotor {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.28s cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+.sebha-bead {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f7e4b2 0%, #c89138 38%, #6d4112 82%, #3a2007 100%);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.52), inset 0 2px 3px rgba(255, 248, 220, 0.65);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.sebha-bead.marker {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background: radial-gradient(circle at 32% 28%, #d7fff0 0%, #249e72 45%, #0d4a36 86%, #05261c 100%);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.58), 0 0 12px rgba(74, 214, 160, 0.45);
+}
+.sebha-bead.lit {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #ffe69e 35%, #d69c36 78%, #6d4112 100%);
+  box-shadow: 0 0 14px rgba(255, 226, 138, 0.8), 0 5px 10px rgba(0, 0, 0, 0.48);
+}
+.sebha-tassel {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 28px;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(180deg, #f4d98c 0%, #b5842a 55%, #694812 100%);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.sebha-beads-stage .sebha-btn {
+  width: 170px;
+  height: 170px;
+  z-index: 3;
+  background: radial-gradient(circle at 34% 28%, rgba(30, 114, 94, 0.92) 0%, rgba(10, 42, 35, 0.95) 100%);
+  border: 2px solid rgba(244, 227, 178, 0.45);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.48), inset 0 2px 6px rgba(255, 248, 220, 0.25);
+}
+
+/* Quran Textured Parchment Mode */
+.quran-parchment {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 245, 210, 0.24), transparent 60%),
+    linear-gradient(160deg, #f6eed9 0%, #ecdfbe 52%, #e6d3ab 100%) !important;
+  color: #1f1a12 !important;
+  border: 2px solid #c69a45 !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4), inset 0 0 28px rgba(154, 112, 42, 0.18) !important;
+}
+.quran-parchment .surah-title,
+.quran-parchment .q {
+  color: #1f1a12 !important;
+}
+
+/* Calendar Grid */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 10px;
+}
+.cal-dow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #f4d98c;
+  padding: 4px 0;
+}
+.cal-cell {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(244, 227, 178, 0.14);
+  border-radius: 10px;
+  padding: 6px 2px;
+  text-align: center;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.cal-cell.empty {
+  opacity: 0;
+  border: none;
+}
+.cal-cell.today {
+  background: linear-gradient(135deg, rgba(212, 168, 74, 0.34), rgba(24, 122, 82, 0.42));
+  border-color: #f4d37d;
+  box-shadow: 0 0 12px rgba(244, 211, 125, 0.25);
+}
+.cal-cell.event {
+  border-color: rgba(130, 240, 190, 0.55);
+}
+.cal-g { font-size: 13px; font-weight: 800; line-height: 1; }
+.cal-h { font-size: 10px; color: #f4d98c; line-height: 1; }
+
+/* Names of Allah Grid */
+.asma-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+.asma-card {
+  background: linear-gradient(160deg, rgba(18, 48, 40, 0.72), rgba(10, 28, 24, 0.80));
+  border: 1px solid rgba(244, 227, 178, 0.24);
+  border-radius: 16px;
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+.asma-card:hover {
+  transform: translateY(-2px);
+  border-color: #f4d37d;
+}
+.asma-num {
+  font-size: 10.5px;
+  color: #f4d98c;
+  opacity: 0.85;
+}
+.asma-name {
+  font-family: "Amiri Quran", serif;
+  font-size: 26px;
+  color: #fff9ec;
+  line-height: 1.5;
+}
+.asma-meaning {
+  font-size: 11.5px;
+  color: rgba(235, 228, 206, 0.82);
+  line-height: 1.5;
+  margin-top: 4px;
+}
+
+/* Tracker Grid */
+.tracker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(244, 227, 178, 0.16);
+  margin-bottom: 8px;
+}
+.tracker-row.checked {
+  background: rgba(46, 184, 126, 0.18);
+  border-color: rgba(130, 240, 190, 0.44);
+}
+.tracker-btn {
+  border: 1px solid rgba(244, 227, 178, 0.32);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff9ec;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.tracker-row.checked .tracker-btn {
+  background: linear-gradient(135deg, #24a46f 0%, #15734d 100%);
+  border-color: transparent;
+}
+
+/* Shareable Photo Card Modal */
+.share-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(4, 12, 10, 0.82);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.share-modal-inner {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(12, 30, 26, 0.94);
+  border: 1px solid rgba(244, 227, 178, 0.34);
+  border-radius: 22px;
+  padding: 16px;
+  text-align: center;
+}
+.share-modal canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(244, 227, 178, 0.3);
+}
+
+/* Battery Saver Mode (stops heavy animations, preserves photos) */
+[data-battery="true"] .hero-card::before,
+[data-battery="true"] .adhan-bg-img,
+[data-battery="true"] .adhan-particles,
+[data-battery="true"] .adhan-wave span {
+  animation: none !important;
+}
+
+/* Widget Preview */
+.widget-preview {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(244, 227, 178, 0.36);
+  padding: 18px;
+  background-size: cover;
+  background-position: center;
+}
+.widget-preview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, rgba(6, 18, 16, 0.56) 0%, rgba(8, 22, 20, 0.72) 100%);
+}
+.widget-preview > * { position: relative; z-index: 1; }
 .widget-badge {
   display: inline-block;
   font-size: 11px;
   font-weight: 700;
-  color: var(--gold);
-  background: rgba(255, 255, 255, 0.12);
+  color: #f7e3a8;
+  background: rgba(255, 255, 255, 0.14);
   padding: 3px 10px;
   border-radius: 999px;
 }
@@ -158,26 +759,25 @@
 }
 .widget-action {
   font-size: 13px;
-  color: rgba(255, 248, 230, 0.9);
+  color: rgba(255, 248, 230, 0.92);
   line-height: 1.6;
 }
 .widget-btn {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   color: #fff8e6;
-  border-color: rgba(244, 227, 178, 0.28);
+  border-color: rgba(244, 227, 178, 0.34);
 }
-
-/* Meaning Box */
 .meaning-box {
-  background: var(--gold-soft);
+  background: rgba(212, 168, 74, 0.16);
+  border: 1px solid rgba(244, 227, 178, 0.25);
   border-radius: 12px;
   padding: 10px 12px;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.7;
-  color: var(--text);
+  color: #fff5d8;
 }
 
-/* Enhanced Audio Dock Controls */
+/* Audio Dock Controls */
 .audio-controls-row {
   display: flex;
   align-items: center;
@@ -208,15 +808,15 @@
   padding: 3px 10px;
   font-size: 11px;
 }
-.audio-sleep-sel option {
-  color: #132822;
-  background: #fff;
-}
-.bottom-nav-inner {
-  grid-template-columns: repeat(6, 1fr);
-}
 
-/* Prevent header overflow on narrow 360px phones */
+/* Senior Mode */
+[data-senior="true"] body { font-size: 19px; }
+[data-senior="true"] .dhikr-text,
+[data-senior="true"] .q { font-size: 28px !important; line-height: 2.35 !important; }
+[data-senior="true"] .count-btn,
+[data-senior="true"] .btn { font-size: 18px !important; padding: 14px 18px !important; }
+
+/* Prevent header overflow on narrow phones */
 @media (max-width: 400px) {
   .app-header { padding-inline: 10px; }
   .header-inner { gap: 6px; }
